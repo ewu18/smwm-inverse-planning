@@ -1,0 +1,10 @@
+cal {'d_max': 2.990139961242676, 'tau': 0.6132305860519409}
+linear probe R2 (x, y): [0.994 1.   ]  PCA ratio top5: [0.504 0.246 0.091 0.057 0.028]
+pixel dist 5-9: latent dist same-room 1.97  across-wall 3.65
+pixel dist 9-13: latent dist same-room 2.85  across-wall 3.71
+check=False: edges 84518, strong components 1, largest has 800 nodes (left 399, right 394, door 7)
+   door nodes 7, mean out/in degree there 32.9/32.9, overall 105.6
+   cross-wall edges kept 16302
+check=True: edges 50746, strong components 2, largest has 799 nodes (left 398, right 394, door 7)
+   door nodes 7, mean out/in degree there 16.3/8.0, overall 63.4
+   cross-wall edges kept 0

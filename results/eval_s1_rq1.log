@@ -1,0 +1,11 @@
+calibration {'d_max': 2.3011813163757324, 'tau': 0.5808053016662598}
+rq1 cem      iters  1 success 0.70 calls/step 342 (3s)
+rq1 cem      iters  2 success 0.84 calls/step 671 (1s)
+rq1 cem      iters  4 success 0.92 calls/step 1288 (6s)
+rq1 cem      iters  8 success 0.97 calls/step 2638 (38s)
+rq1 cem      iters 30 success 0.95 calls/step 9634 (100s)
+rq1 cem_inv  iters  1 success 1.00 calls/step 505 (16s)
+rq1 cem_inv  iters  2 success 1.00 calls/step 964 (9s)
+rq1 cem_inv  iters  4 success 0.99 calls/step 1861 (5s)
+rq1 cem_inv  iters  8 success 1.00 calls/step 3581 (8s)
+done

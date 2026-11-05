@@ -1,0 +1,11 @@
+calibration {'d_max': 2.3011813163757324, 'tau': 0.5808053016662598}
+rq3 {'near (reachable)': {'exec_err_mean': 0.352, 'reached': 0.998, 'flagged': 0.035, 'cos_mean': 0.997}, 'far (same room)': {'exec_err_mean': 18.869, 'reached': 0.0, 'flagged': 1.0, 'cos_mean': 0.955}, 'behind wall': {'exec_err_mean': 14.011, 'reached': 0.0, 'flagged': 1.0, 'cos_mean': -0.719}} auc 1.0 {'candidates': 69544, 'cross_wall_candidates': 4978, 'cross_wall_kept': 0, 'valid_kept_frac': 0.9200644279212631, 'invalid_kept_frac': 0.0877345056033682, 'n_invalid': 16151} (4s)
+rq2 same  cem           success 0.93 calls/step 9482 (236s)
+rq2 same  inv_greedy    success 1.00 calls/step 1 (1s)
+rq2 same  roadmap_nochk success 1.00 calls/step 1 (40s)
+rq2 same  roadmap       success 0.98 calls/step 187 (64s)
+rq2 cross cem           success 0.00 calls/step 9000 (671s)
+rq2 cross inv_greedy    success 0.00 calls/step 1 (5s)
+rq2 cross roadmap_nochk success 0.00 calls/step 1 (9s)
+rq2 cross roadmap       success 1.00 calls/step 196 (4s)
+done

@@ -1,0 +1,12 @@
+H 15 task 0
+H 15 task 20
+H 15 task 40
+H 15 task 60
+H 15 task 80
+H=15: true path cheaper in 3/100 tasks | median cost true 9.33 vs CEM 0.10 | rollout error at path end: median 3.23 (max 7.97); start-goal latent distance median 4.09 | CEM's plan really ends within 2 px of goal: 0.00
+H 20 task 0
+H 20 task 20
+H 20 task 40
+H 20 task 60
+H 20 task 80
+H=20: true path cheaper in 1/100 tasks | median cost true 8.83 vs CEM 0.10 | rollout error at path end: median 3.23 (max 7.97); start-goal latent distance median 4.09 | CEM's plan really ends within 2 px of goal: 0.00
