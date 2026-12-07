@@ -1,0 +1,88 @@
+{
+ "model_s0.pt": {
+  "cal": {
+   "d_max": 2.990139961242676,
+   "tau": 0.61323082447052
+  },
+  "nearest_far_median_dist": 0.9834674596786499,
+  "nearest_far_below_tau": 0.0,
+  "nearest_far_other_room": 0.0075,
+  "nearest_far_dx_hist": {
+   "0-5": 389,
+   "5-10": 8,
+   "10-20": 0,
+   "20-28": 3,
+   "28-38": 0,
+   "38-64": 0
+  },
+  "within_dmax_mean": 440.67,
+  "within_dmax_other_room_frac": 0.2205108130800826,
+  "probe_r2_x": 0.9935832834312283,
+  "probe_r2_y": 0.9996513955260456
+ },
+ "model_s1.pt": {
+  "cal": {
+   "d_max": 2.3011815547943115,
+   "tau": 0.5808053612709045
+  },
+  "nearest_far_median_dist": 0.7937018871307373,
+  "nearest_far_below_tau": 0.0025,
+  "nearest_far_other_room": 0.0025,
+  "nearest_far_dx_hist": {
+   "0-5": 389,
+   "5-10": 10,
+   "10-20": 1,
+   "20-28": 0,
+   "28-38": 0,
+   "38-64": 0
+  },
+  "within_dmax_mean": 357.4525,
+  "within_dmax_other_room_frac": 0.09172547401402983,
+  "probe_r2_x": 0.9964732813527065,
+  "probe_r2_y": 0.9997949741964314
+ },
+ "model_s2.pt": {
+  "cal": {
+   "d_max": 2.6718339920043945,
+   "tau": 0.5692250728607178
+  },
+  "nearest_far_median_dist": 0.9084436893463135,
+  "nearest_far_below_tau": 0.0,
+  "nearest_far_other_room": 0.005,
+  "nearest_far_dx_hist": {
+   "0-5": 390,
+   "5-10": 8,
+   "10-20": 1,
+   "20-28": 1,
+   "28-38": 0,
+   "38-64": 0
+  },
+  "within_dmax_mean": 368.2825,
+  "within_dmax_other_room_frac": 0.10725462111286851,
+  "probe_r2_x": 0.995645354226238,
+  "probe_r2_y": 0.9998117781453965
+ },
+ "car_s0.pt": {
+  "cal": {
+   "d_max": 1.8931524753570557,
+   "tau": 0.5112595558166504
+  },
+  "nearest_far_median_dist": 0.38985562324523926,
+  "nearest_far_below_tau": 0.875,
+  "nearest_far_other_room": 0.4675,
+  "nearest_far_dx_hist": {
+   "0-5": 212,
+   "5-10": 1,
+   "10-20": 0,
+   "20-28": 0,
+   "28-38": 187,
+   "38-64": 0
+  },
+  "within_dmax_mean": 8433.4425,
+  "within_dmax_other_room_frac": 0.48475518745755364,
+  "probe_r2_x": 0.731339228467492,
+  "probe_r2_y": 0.984258117067856,
+  "same_state_radius": 0.517253577709198,
+  "heading_step_within_same_radius": 0.8552
+ }
+}
