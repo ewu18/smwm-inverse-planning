@@ -27,7 +27,9 @@ ap.add_argument("--epochs", type=int, default=20)
 ap.add_argument("--lam", type=float, default=10.0)      # official dot-world value
 ap.add_argument("--out", default="model_s0.pt")
 ap.add_argument("--warmup", type=int, default=0)  # epochs with inverse loss only (NOT in the official recipe)
+ap.add_argument("--snap", default="", help="comma list of epochs at which to also keep a copy, e.g. 5,10,15")
 args = ap.parse_args()
+snaps = {int(e) for e in args.snap.split(",") if e}
 
 torch.set_num_threads(2)
 torch.manual_seed(args.seed)
@@ -62,6 +64,9 @@ for ep in range(1, args.epochs + 1):
         opt.step()
         tf += lf.item(); ti += li.item(); nb += 1
     print(f"epoch {ep}/{args.epochs} fwd {tf/nb:.6f} inv {ti/nb:.5f} ({time.time()-t0:.0f}s)", flush=True)
-    torch.save({"encoder": enc.state_dict(), "forward": fwd.state_dict(), "inverse": inv.state_dict(),
-                "epoch": ep, "seed": args.seed}, os.path.join(HERE, "checkpoints", args.out))
+    ckpt = {"encoder": enc.state_dict(), "forward": fwd.state_dict(), "inverse": inv.state_dict(),
+            "epoch": ep, "seed": args.seed}
+    torch.save(ckpt, os.path.join(HERE, "checkpoints", args.out))
+    if ep in snaps:  # intermediate copy, e.g. car_s1.pt -> car_s1_ep5.pt
+        torch.save(ckpt, os.path.join(HERE, "checkpoints", args.out.replace(".pt", f"_ep{ep}.pt")))
 print("done", flush=True)

@@ -1,0 +1,146 @@
+{
+ "model_s0.pt": {
+  "room_probe_acc": 1.0,
+  "n_queries": 2000,
+  "rho_median": 2.647017726129694,
+  "twin_closer_than_4px": 0.0,
+  "d_twin_median": 3.0662481784820557,
+  "d_4px_median": 1.1885505318641663
+ },
+ "car_s0.pt": {
+  "room_probe_acc": 0.959876537322998,
+  "n_queries": 2000,
+  "rho_median": 0.8338714666407615,
+  "twin_closer_than_4px": 0.632,
+  "d_twin_median": 0.5096253156661987,
+  "d_4px_median": 0.6177414059638977
+ },
+ "model_s1.pt": {
+  "room_probe_acc": 1.0,
+  "n_queries": 2000,
+  "rho_median": 4.016884621989919,
+  "twin_closer_than_4px": 0.0,
+  "d_twin_median": 3.858418822288513,
+  "d_4px_median": 0.9485933780670166
+ },
+ "model_s2.pt": {
+  "room_probe_acc": 1.0,
+  "n_queries": 2000,
+  "rho_median": 3.9205501331316177,
+  "twin_closer_than_4px": 0.0,
+  "d_twin_median": 4.214068412780762,
+  "d_4px_median": 1.0754268169403076
+ },
+ "car_s1_ep5.pt": {
+  "room_probe_acc": 0.9984567761421204,
+  "n_queries": 2000,
+  "rho_median": 1.1190786382229807,
+  "twin_closer_than_4px": 0.3395,
+  "d_twin_median": 0.6997305452823639,
+  "d_4px_median": 0.6073773205280304
+ },
+ "car_s1_ep10.pt": {
+  "room_probe_acc": 0.9988425970077515,
+  "n_queries": 2000,
+  "rho_median": 1.040414731209717,
+  "twin_closer_than_4px": 0.4625,
+  "d_twin_median": 0.6720288693904877,
+  "d_4px_median": 0.6475143432617188
+ },
+ "car_s1_ep15.pt": {
+  "room_probe_acc": 0.9990354776382446,
+  "n_queries": 2000,
+  "rho_median": 1.042383301712107,
+  "twin_closer_than_4px": 0.461,
+  "d_twin_median": 0.6398503184318542,
+  "d_4px_median": 0.6192833185195923
+ },
+ "car_s1.pt": {
+  "room_probe_acc": 0.9990354776382446,
+  "n_queries": 2000,
+  "rho_median": 1.0621671464811042,
+  "twin_closer_than_4px": 0.4515,
+  "d_twin_median": 0.6218471229076385,
+  "d_4px_median": 0.5921993553638458
+ },
+ "car_s2_ep5.pt": {
+  "room_probe_acc": 0.9875578880310059,
+  "n_queries": 2000,
+  "rho_median": 1.1248049663284938,
+  "twin_closer_than_4px": 0.346,
+  "d_twin_median": 0.5467954576015472,
+  "d_4px_median": 0.4728420674800873
+ },
+ "car_s2_ep10.pt": {
+  "room_probe_acc": 0.9939236044883728,
+  "n_queries": 2000,
+  "rho_median": 1.0164776771257136,
+  "twin_closer_than_4px": 0.485,
+  "d_twin_median": 0.5370582342147827,
+  "d_4px_median": 0.5135213732719421
+ },
+ "car_s2_ep15.pt": {
+  "room_probe_acc": 0.9968171119689941,
+  "n_queries": 2000,
+  "rho_median": 1.0016905966087792,
+  "twin_closer_than_4px": 0.499,
+  "d_twin_median": 0.5106303095817566,
+  "d_4px_median": 0.5054203271865845
+ },
+ "car_s2.pt": {
+  "room_probe_acc": 0.9956597089767456,
+  "n_queries": 2000,
+  "rho_median": 1.0124980928213296,
+  "twin_closer_than_4px": 0.487,
+  "d_twin_median": 0.5056850612163544,
+  "d_4px_median": 0.5030525624752045
+ },
+ "car_s0_ep5.pt": {
+  "room_probe_acc": 0.9895833134651184,
+  "n_queries": 2000,
+  "rho_median": 0.9577976979239888,
+  "twin_closer_than_4px": 0.537,
+  "d_twin_median": 0.6604311168193817,
+  "d_4px_median": 0.6686383187770844
+ },
+ "car_s0_ep10.pt": {
+  "room_probe_acc": 0.9405864477157593,
+  "n_queries": 2000,
+  "rho_median": 0.8420155254245174,
+  "twin_closer_than_4px": 0.6145,
+  "d_twin_median": 0.5611889362335205,
+  "d_4px_median": 0.6619779467582703
+ },
+ "car_s0_ep15.pt": {
+  "room_probe_acc": 0.9794560074806213,
+  "n_queries": 2000,
+  "rho_median": 0.8371892720609672,
+  "twin_closer_than_4px": 0.62,
+  "d_twin_median": 0.5315979421138763,
+  "d_4px_median": 0.6387487649917603
+ },
+ "car_s1_e60_ep40.pt": {
+  "room_probe_acc": 0.9999035596847534,
+  "n_queries": 2000,
+  "rho_median": 1.071263950966944,
+  "twin_closer_than_4px": 0.445,
+  "d_twin_median": 0.597020298242569,
+  "d_4px_median": 0.5722983777523041
+ },
+ "car_s1_e60_ep20.pt": {
+  "room_probe_acc": 0.9990354776382446,
+  "n_queries": 2000,
+  "rho_median": 1.0621671464811042,
+  "twin_closer_than_4px": 0.4515,
+  "d_twin_median": 0.6218471229076385,
+  "d_4px_median": 0.5921993553638458
+ },
+ "car_s1_e60.pt": {
+  "room_probe_acc": 0.9995177388191223,
+  "n_queries": 2000,
+  "rho_median": 1.0679486935068887,
+  "twin_closer_than_4px": 0.4305,
+  "d_twin_median": 0.5841612219810486,
+  "d_4px_median": 0.5547775328159332
+ }
+}

@@ -42,8 +42,9 @@ inv30 = [json.load(open(os.path.join(HERE, "results", f"cem_inv30_s{s}.json")))[
 dot_rows, dot_inv = table(R, inv30)
 plot(dot_rows, dot_inv, os.path.join(HERE, "figs", "rq1_units_dot.png"), (6.2, 3.4), dict(loc="lower right"))
 
-C = [json.load(open(os.path.join(HERE, "results", "results_car_s0.json")))]
-car_rows, car_inv = table(C, [json.load(open(os.path.join(HERE, "results", "cem_inv30_car.json")))["success"]])
+C = [json.load(open(os.path.join(HERE, "results", f"results_car_s{s}.json"))) for s in (0, 1, 2)]
+car_rows, car_inv = table(C, [json.load(open(os.path.join(HERE, "results", f"cem_inv30_car_s{s}.json")))["success"]
+                              for s in (0, 1, 2)])
 plot(car_rows, car_inv, os.path.join(HERE, "figs", "rq1_units_car.png"), (5.9, 3.3), dict(loc="center left", bbox_to_anchor=(0.0, 0.62)))
 
 for name, rows, inv in (("dot", dot_rows, dot_inv), ("car", car_rows, car_inv)):
