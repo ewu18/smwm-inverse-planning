@@ -1,0 +1,4 @@
+1
+O0 seed 0: fwd 0.002045, inv 0.00832
+lam_ms=10: fwd 0.004599 (2.25x O0), inv 0.01298 (1.56x O0) -> fail
+lam_ms=1: fwd 0.002549 (1.25x O0), inv 0.00902 (1.08x O0) -> pass

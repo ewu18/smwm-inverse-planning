@@ -1,0 +1,17 @@
+calibration {'d_max': 1.94672691822052, 'tau': 0.7908918857574463} {'q25': 0.449567586183548, 'q50': 0.5305408835411072, 'q75': 0.6273447275161743, 'q95': 0.7908918857574463} r_reach 0.6473467946052551
+n2000/ds0/T+chk/q50@a  same 0.32  cross@40 0.00  cross@80 0.00 | edges 34280 valid 0.52 crosswall 307 rooms_conn True/True | cross outcomes {'invalid_edge_on_path': 80, 'no_path': 19, 'direct_link_failed': 1} (25s)
+n2000/ds0/R-chk/q50@a  same 0.27  cross@40 0.00  cross@80 0.00 | edges 28887 valid 0.47 crosswall 788 rooms_conn True/False | cross outcomes {'invalid_edge_on_path': 84, 'no_path': 15, 'direct_link_failed': 1} (24s)
+n2000/ds0/T+oracle/oracle@a same 0.82  cross@40 0.55  cross@80 0.55 | edges 37759 valid 1.00 crosswall 1 rooms_conn True/True | cross outcomes {'success': 55, 'valid_path_but_failed': 44, 'invalid_edge_on_path': 1} (13s)
+n2000/ds0/T+chk/q50@ag same 0.31  cross@40 0.05  cross@80 0.05 | edges 33119 valid 0.54 crosswall 0 rooms_conn True/True | cross outcomes {'invalid_edge_on_path': 75, 'no_path': 20, 'success': 5} (19s)
+n2000/ds0/T+oracle/oracle@ag same 0.82  cross@40 0.57  cross@80 0.57 | edges 37759 valid 1.00 crosswall 1 rooms_conn True/True | cross outcomes {'success': 57, 'valid_path_but_failed': 42, 'invalid_edge_on_path': 1} (12s)
+n2000/ds1/T+chk/q50@a  same 0.34  cross@40 0.00  cross@80 0.00 | edges 44766 valid 0.48 crosswall 1402 rooms_conn True/False | cross outcomes {'invalid_edge_on_path': 82, 'no_path': 17, 'direct_link_failed': 1} (24s)
+n2000/ds1/R-chk/q50@a  same 0.33  cross@40 0.00  cross@80 0.00 | edges 28436 valid 0.47 crosswall 814 rooms_conn True/False | cross outcomes {'invalid_edge_on_path': 85, 'no_path': 14, 'direct_link_failed': 1} (23s)
+n2000/ds1/T+oracle/oracle@a same 0.80  cross@40 0.15  cross@80 0.15 | edges 39042 valid 1.00 crosswall 0 rooms_conn False/False | cross outcomes {'no_path': 50, 'valid_path_but_failed': 35, 'success': 15} (27s)
+n2000/ds1/T+chk/q50@ag same 0.39  cross@40 0.00  cross@80 0.00 | edges 41639 valid 0.52 crosswall 0 rooms_conn False/False | cross outcomes {'invalid_edge_on_path': 44, 'no_path': 56} (24s)
+n2000/ds1/T+oracle/oracle@ag same 0.80  cross@40 0.16  cross@80 0.16 | edges 39042 valid 1.00 crosswall 0 rooms_conn False/False | cross outcomes {'no_path': 50, 'valid_path_but_failed': 34, 'success': 16} (21s)
+n2000/ds2/T+chk/q50@a  same 0.35  cross@40 0.00  cross@80 0.00 | edges 34178 valid 0.51 crosswall 948 rooms_conn True/False | cross outcomes {'invalid_edge_on_path': 85, 'no_path': 14, 'direct_link_failed': 1} (26s)
+n2000/ds2/R-chk/q50@a  same 0.31  cross@40 0.00  cross@80 0.00 | edges 29346 valid 0.48 crosswall 978 rooms_conn True/False | cross outcomes {'invalid_edge_on_path': 85, 'no_path': 14, 'direct_link_failed': 1} (24s)
+n2000/ds2/T+oracle/oracle@a same 0.73  cross@40 0.60  cross@80 0.60 | edges 35262 valid 0.99 crosswall 3 rooms_conn True/True | cross outcomes {'valid_path_but_failed': 40, 'success': 60} (14s)
+n2000/ds2/T+chk/q50@ag same 0.37  cross@40 0.02  cross@80 0.03 | edges 32366 valid 0.53 crosswall 0 rooms_conn False/False | cross outcomes {'no_path': 60, 'invalid_edge_on_path': 37, 'success': 3} (23s)
+n2000/ds2/T+oracle/oracle@ag same 0.73  cross@40 0.58  cross@80 0.58 | edges 35262 valid 0.99 crosswall 3 rooms_conn True/True | cross outcomes {'valid_path_but_failed': 41, 'success': 58, 'invalid_edge_on_path': 1} (13s)
+done

@@ -3,6 +3,13 @@ Train the official SMWM toy models (CNNEncoder, ForwardModel, InverseModel from
 petr-ivashkov/sensorimotor-world-model, toy/models.py) on the two-room world.
 Loss, optimizer and hyperparameters follow the official toy/train.py:
   L = MSE(g(z_t, a/scale), z_{t+1}) + lambda * MSE(h(z_t, z_{t+1}), a/scale)
+
+Optional (not in the official recipe):
+  --traj K    train on random-action trajectories of K steps (ntrain // K of them, so the
+              number of one-step transitions is unchanged); a batch holds whole trajectories.
+  --lam_ms L  add a multi-step inverse loss (as in AC-State, Lamb et al. 2022):
+              L * MSE(h_ms(z_t, z_{t+k}, k/K), a_t/scale), k ~ U{2..K}, t ~ U{0..K-k},
+              K pairs per trajectory. h_ms is a separate head; planners keep using h.
 """
 import argparse
 import os
@@ -28,24 +35,78 @@ ap.add_argument("--lam", type=float, default=10.0)      # official dot-world val
 ap.add_argument("--out", default="model_s0.pt")
 ap.add_argument("--warmup", type=int, default=0)  # epochs with inverse loss only (NOT in the official recipe)
 ap.add_argument("--snap", default="", help="comma list of epochs at which to also keep a copy, e.g. 5,10,15")
+ap.add_argument("--traj", type=int, default=0, help="trajectory length K (0 = i.i.d. one-step transitions)")
+ap.add_argument("--lam_ms", type=float, default=0.0, help="weight of the multi-step inverse loss (needs --traj)")
 args = ap.parse_args()
 snaps = {int(e) for e in args.snap.split(",") if e}
 
 torch.set_num_threads(2)
 torch.manual_seed(args.seed)
 rng = np.random.default_rng(1000 + args.seed)
-P, A, Q = env.sample_transitions(args.ntrain, rng)
+K = args.traj
+assert args.lam_ms == 0 or K >= 2, "--lam_ms needs --traj >= 2"
+if K == 0:
+    P, A, Q = env.sample_transitions(args.ntrain, rng)
+else:  # trajectories: X[i, t] state, U[i, t] action taken at X[i, t]
+    ntraj = args.ntrain // K
+    X = np.zeros((ntraj, K + 1, env.ALL_FREE.shape[1]), int)
+    U = np.zeros((ntraj, K, 2), np.float32)
+    X[:, 0] = env.ALL_FREE[rng.integers(0, len(env.ALL_FREE), ntraj)]
+    for t in range(K):
+        U[:, t] = env.sample_actions(ntraj, rng)
+        X[:, t + 1] = env.step(X[:, t], U[:, t])
+    P, A, Q = X[:, :-1].reshape(-1, X.shape[2]), U.reshape(-1, 2), X[:, 1:].reshape(-1, X.shape[2])
+    rng_ms = np.random.default_rng(2000 + args.seed)  # separate stream: batch order matches --lam_ms 0
 blocked = env.blocked_fraction(P, A, Q) if hasattr(env, "blocked_fraction") else (np.abs(Q - P - A).sum(1) > 0).mean()
-print(f"train transitions {args.ntrain}, blocked fraction {blocked:.3f}", flush=True)
+print(f"train transitions {len(P)} (traj K={K}), blocked fraction {blocked:.3f}", flush=True)
 
 enc = CNNEncoder(latent_dim=64, image_size=env.S)
 fwd = ForwardModel(latent_dim=64, action_dim=2, hidden_dim=256)
 inv = InverseModel(latent_dim=64, action_dim=2, hidden_dim=256)
-opt = torch.optim.Adam([p for m in (enc, fwd, inv) for p in m.parameters()], lr=5e-4)
+mods = [enc, fwd, inv]
+if args.lam_ms > 0:  # same MLP as InverseModel, plus k/K as an extra input
+    inv_ms = torch.nn.Sequential(torch.nn.Linear(2 * 64 + 1, 256), torch.nn.ReLU(), torch.nn.Linear(256, 256),
+                                 torch.nn.ReLU(), torch.nn.Linear(256, 2))
+    mods.append(inv_ms)
+opt = torch.optim.Adam([p for m in mods for p in m.parameters()], lr=5e-4)
 scale = float(env.MAXD)
 bs = 256
 t0 = time.time()
 for ep in range(1, args.epochs + 1):
+    if K:
+        tf = ti = tm = 0.0
+        nb = 0
+        tb = bs // K  # trajectories per batch (256 one-step transitions when K = 8)
+        tperm = rng.permutation(len(X))
+        for i in range(0, len(X) - tb + 1, tb):
+            idx = tperm[i:i + tb]
+            z = enc(torch.from_numpy(env.render(X[idx].reshape(-1, X.shape[2])))).view(tb, K + 1, -1)
+            a = torch.from_numpy(U[idx]) / scale
+            lf = F.mse_loss(fwd(z[:, :-1].reshape(-1, 64), a.reshape(-1, 2)), z[:, 1:].reshape(-1, 64))
+            li = F.mse_loss(inv(z[:, :-1].reshape(-1, 64), z[:, 1:].reshape(-1, 64)), a.reshape(-1, 2))
+            loss = lf + args.lam * li
+            if args.lam_ms > 0:
+                kk = rng_ms.integers(2, K + 1, (tb, K))
+                tt = (rng_ms.random((tb, K)) * (K - kk + 1)).astype(int)
+                row = np.repeat(np.arange(tb), K)
+                z0, zk = z[row, tt.ravel()], z[row, (tt + kk).ravel()]
+                kin = torch.from_numpy((kk.ravel() / K).astype(np.float32))[:, None]
+                lm = F.mse_loss(inv_ms(torch.cat([z0, zk, kin], 1)), a[row, tt.ravel()])
+                loss = loss + args.lam_ms * lm
+                tm += lm.item()
+            opt.zero_grad(set_to_none=True)
+            loss.backward()
+            opt.step()
+            tf += lf.item(); ti += li.item(); nb += 1
+        print(f"epoch {ep}/{args.epochs} fwd {tf/nb:.6f} inv {ti/nb:.5f} ms {tm/nb:.5f} ({time.time()-t0:.0f}s)", flush=True)
+        ckpt = {"encoder": enc.state_dict(), "forward": fwd.state_dict(), "inverse": inv.state_dict(),
+                "epoch": ep, "seed": args.seed, "traj": K, "lam_ms": args.lam_ms}
+        if args.lam_ms > 0:
+            ckpt["inverse_ms"] = inv_ms.state_dict()
+        torch.save(ckpt, os.path.join(HERE, "checkpoints", args.out))
+        if ep in snaps:
+            torch.save(ckpt, os.path.join(HERE, "checkpoints", args.out.replace(".pt", f"_ep{ep}.pt")))
+        continue
     perm = rng.permutation(args.ntrain)
     tf = ti = 0.0
     nb = 0

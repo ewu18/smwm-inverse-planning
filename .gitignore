@@ -3,3 +3,6 @@ __pycache__/
 .DS_Store
 .ipynb_checkpoints/
 *.log.tmp
+checkpoints/car_allo_s*_ep*.pt
+checkpoints/car_o0_s*_ep*.pt
+checkpoints/car_o1l*_s*_ep*.pt
