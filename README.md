@@ -494,7 +494,7 @@ In the egocentric car, 51–79% of the planned paths contain a false wall-crossi
 
 **Findings.**
 1. **Persistent deletion of failed edges is the only variant that works, and it improves with use.** In seeds 1 and 2, behind-the-wall success over the fixed task sequence rises from about 0–27% to about 45–80% (rolling mean over 20 tasks, figure b), while same-room success is unchanged (96%). Deleting per task (V3e) does not help: within 80 steps the agent spends its budget discovering the same false edges again.
-2. **P2 holds: deletion fails in the aliased seed.** In seed 0 (twin closer than a 4 px neighbour for 55% of states), V3p reaches 0.3%. A car blocked by the wall in its own room is close in latent space to the twin it was heading for, so the latent check confirms a false edge as traversed. The deletions themselves are imprecise: only 52–54% of the edges deleted by V3e and V3p are truly invalid (40% for V2 + V3p) (labels used for this diagnostic only), and V3p deletes only 46 of 6,377 wall-crossing edges, so its success comes mostly from deleting the few edges that the plans actually use.
+2. **P2 holds, but the explanation given here at first was wrong (corrected in the next experiment).** In seed 0 (twin closer than a 4 px neighbour for 55% of states), V3p reaches 0.3%. We first wrote that aliasing fools the latent check only in this seed; in fact the check accepts 97–100% of false wall-crossing edges in all three seeds, and V3p works in seeds 1 and 2 for a different reason (deleting the edges of nodes the agent wrongly believes it is on). The deletions themselves are imprecise: only 52–54% of the edges deleted by V3e and V3p are truly invalid (40% for V2 + V3p) (labels used for this diagnostic only), and V3p deletes only 46 of 6,377 wall-crossing edges, so its success comes mostly from deleting the few edges that the plans actually use.
 3. **P1 holds, but V2 costs too much.** The two-way check removes 90% of the wall-crossing edges (6,377 → 635) but also 81% of all edges, so same-room success drops 6 points and, in seed 1, "no path" rises (77 → 117 of 300 tasks); behind the wall it reaches 14% (0% / 16% / 24%).
 4. **V2 + V3p over-prunes.** On the already sparse two-way graph, wrong deletions disconnect the rooms ("no path" rises to 131–223 of 300 tasks), although this is the only variant with more than one success in seed 0 (5%).
 5. **P3 holds:** the soft cost changes almost nothing (5%, as the base).
@@ -503,10 +503,63 @@ In the egocentric car, 51–79% of the planned paths contain a false wall-crossi
 **Caveats.**
 - Only the 3 allocentric models; their seeds differ a lot, and the main positive result comes from two of them.
 - V3p depends on the task order and lets the agent learn from earlier tasks; it is an online method and should be compared with other methods that learn from experience, not with one-shot planners.
-- The check that decides a deletion uses the same latent that aliases; when aliasing is strong, deletion is fooled (seed 0).
+- The check that decides a deletion uses the same latent that aliases; it accepts almost every false wall-crossing edge in all three seeds (next experiment).
 - Deletions are permanent; with 46% of V3p's deleted edges truly valid, a longer task sequence could eventually disconnect the graph. A version that restores edges after a while was not tested.
 
-**Next.** (a) Make the deletion check robust to aliasing, e.g. require the agent's latent to match node j *and* the forward model's prediction for the action taken. (b) Test V3p over a longer task sequence, with edge restoration. (c) The egocentric car needs a better local controller before any graph method can help.
+**Next.** (a) Make the deletion check robust to aliasing, e.g. require the agent's latent to match node j *and* the forward model's prediction for the action taken. (b) Test V3p over a longer task sequence, with edge restoration. (c) The egocentric car needs a better local controller before any graph method can help. The next experiment takes up (a).
+
+## Experiment: deletion rules aimed at mislocalisation
+
+**Correction to the previous experiment.** Finding 2 there said that deletion fails in seed 0 because aliasing fools the latent check. A diagnostic run afterwards (`diag_verify.py`) shows that the check is fooled in **all three** seeds. On a held-out roadmap-data seed (9; the planning evaluations use 0–2), every wall-crossing edge and 6,000 other edges were executed once from the source node. The V3 check ("is the agent's latent within the same-state radius of node j?") accepts 97–100% of the false wall-crossing edges in every seed. No other single-step, label-free check separates them well either (thresholds calibrated without labels on 5,000 random real transitions):
+
+| Check | Accepts false wall-crossing edges (s0 / s1 / s2) | Accepts other invalid edges | Rejects valid edges |
+|---|---|---|---|
+| arrive (V3) | 97% / 100% / 100% | 99% / 99% / 99% | 0% / 0% / 0% |
+| inv_err <= q50 | 35% / 9% / 19% | 49% / 45% / 50% | 37% / 38% / 38% |
+| inv_err <= q95 | 91% / 84% / 99% | 93% / 94% / 95% | 1% / 0% / 0% |
+| fwd_err <= q50 | 74% / 71% / 92% | 66% / 67% / 74% | 14% / 18% / 15% |
+| fwd_err <= q95 | 99% / 100% / 100% | 98% / 98% / 99% | 1% / 1% / 1% |
+| pix >= q50 | 12% / 0% / 3% | 36% / 39% / 39% | 66% / 65% / 67% |
+| pix >= q5 | 68% / 44% / 41% | 86% / 84% / 88% | 17% / 18% / 18% |
+
+So V3p does not work by catching the false edges. Logging every deletion shows what it does: **89% of V3p's deletions (all 9 allocentric graphs; table below) happen while the agent is actually in the other room than the node it believes it is on**. The agent locates itself by the nearest node in latent space, often lands on a node across the wall, then fails to follow that node's outgoing edges, and deletes them, although about half are valid. Repeating this removes the mislocalised nodes from the plans. Seed 0 has 16–25 times more wall-crossing edges than seeds 1 and 2 (5,794 vs 354 and 229), which is the more likely reason the same mechanism does not help there within 100 tasks.
+
+**Question.** Can a deletion rule aimed at this mislocalisation delete the false edges themselves, and help in seed 0? No labels, no retraining; the same models, tasks and roadmap-data seeds as the previous experiment.
+
+**Variants** (`roadmap_robust.py --exp6`; all delete persistently, like V3p):
+- **V3p rerun:** V3p again with the extra logging; it reproduces the previous experiment episode by episode.
+- **V4: blame the previous edge.** If edge j → k fails right after edge i → j was confirmed, delete i → j as well. Since the check almost always confirms an edge, the failure of the next edge is more likely the previous edge's fault.
+- **V5: V4 + localisation continuity.** The agent looks for "its" node first among the node it was on and that node's graph successors; only if none is within the same-state radius does it fall back to the nearest node anywhere.
+
+**Rule fixed in advance** (tightened after the previous experiment): *works* if the behind-the-wall mean over the 3 training seeds is at least 30%, **every training seed at least 10%**, and same-room success within 5 points of the base; *better than V3p* if the behind-the-wall mean is at least 10 points above V3p's; otherwise *no clear effect*. Predictions: (P1) V4 and V5 delete more wall-crossing edges and a smaller share of valid edges than V3p; (P2) V4 and V5 beat V3p in seed 0; (P3) V5 makes a smaller share of its deletions while the agent is in the other room.
+
+**Allocentric car** (generated by `table_exp6.py`):
+
+| Variant | Same room | Behind the wall | Deletions | ... truly valid | ... wall-crossing | ... made while the agent was in the other room | ... blamed previous edges |
+|---|---|---|---|---|---|---|---|
+| V3p (rerun of experiment 5) | 96% (96 / 96 / 97) | 31% (0 / 27 / 67) | 6,520 | 46% | 46 | 89% | 0 |
+| V4: V3p + blame the previous edge | 96% (96 / 96 / 97) | 33% (0 / 28 / 70) | 7,005 | 47% | 99 | 88% | 774 |
+| V5: V4 + localisation continuity | 96% (96 / 96 / 97) | 35% (3 / 30 / 70) | 5,642 | 47% | 251 | 84% | 1,298 |
+
+**Egocentric car:**
+
+| Variant | Same room | Behind the wall | Deletions | ... truly valid | ... wall-crossing | ... made while the agent was in the other room | ... blamed previous edges |
+|---|---|---|---|---|---|---|---|
+| V3p (rerun of experiment 5) | 61% (62 / 48 / 73) | 0% (0 / 0 / 0) | 7,054 | 55% | 1159 | 61% | 0 |
+| V4: V3p + blame the previous edge | 62% (63 / 48 / 73) | 0% (0 / 0 / 1) | 10,148 | 54% | 1991 | 57% | 2,812 |
+| V5: V4 + localisation continuity | 63% (64 / 50 / 74) | 0% (0 / 0 / 1) | 9,803 | 51% | 2189 | 53% | 3,184 |
+
+**Verdicts (pre-registered rule).** Both **no clear effect** in both worlds. In the allocentric car, V5's mean (35%) passes 30%, but seed 0 reaches only 3%; it is 4 points above V3p.
+
+**Findings.**
+1. **P1 holds only in half.** V4 and V5 delete more wall-crossing edges (46 → 99 → 251 over the 9 allocentric graphs), but the share of valid edges among the deletions does not fall (46% → 47% → 47%).
+2. **P2 essentially fails.** In seed 0, V5 succeeds on 9 of 300 behind-the-wall tasks (V3p: 1). Seed 0 has thousands of wall-crossing edges; deleting a few hundred does not remove the shortcuts.
+3. **P3 holds weakly.** Localisation continuity lowers the share of deletions made from the wrong room from 89% to 84%: the agent still often locates itself across the wall, because the fallback to the nearest node anywhere is needed whenever it drifts off its last node.
+4. The egocentric car is unchanged (0–1% behind the wall); V4 and V5 raise same-room success slightly further (62–63%, base 55%).
+
+**Caveats.** Same as the previous experiment: 3 allocentric models, a fixed task order, and evaluation on one environment. The diagnostic thresholds (median and 95th percentile) were not tuned.
+
+**Next.** Single-step, latent-only checks cannot tell a blocked move from a completed one here, and the deletion heuristics do not overcome thousands of false edges. The remaining options need more information than one latent step: for example, a check over several steps (does the agent's latent trajectory continue as the graph predicts?), or using the raw observation rather than the latent to decide whether the agent moved.
 
 ## Limitations
 
@@ -514,7 +567,7 @@ In the egocentric car, 51–79% of the planned paths contain a false wall-crossi
 - Roadmap nodes are sampled uniformly over free states, including the doorway. Real offline data may not cover such bottlenecks.
 - The CEM setup (H = 5, 300 samples, 30 iterations) is the one used here, not necessarily the paper's.
 - The car world draws the heading as colour as well as a nose, to make it visible to the small official encoder.
-- All three car-world models confuse the two rooms in their latents (see the seed experiment). No training change tried here (multi-step inverse terms at three strengths, or switched off halfway) reliably reduces the false wall-crossing links in the egocentric car without a cost. In the allocentric car they are rare in two of three seeds, and then shortest-path planning still finds them: a few dozen are enough to break the label-free roadmap. Deleting edges that fail during execution, and keeping the deletions across tasks, recovers 27–67% behind the wall in those two seeds, but is fooled in the aliased seed. The trajectory-roadmap experiment uses only seed 0.
+- All three car-world models confuse the two rooms in their latents (see the seed experiment). No training change tried here (multi-step inverse terms at three strengths, or switched off halfway) reliably reduces the false wall-crossing links in the egocentric car without a cost. In the allocentric car they are rare in two of three seeds, and then shortest-path planning still finds them: a few dozen are enough to break the label-free roadmap. Deleting edges that fail during execution, and keeping the deletions across tasks, recovers 27–67% behind the wall in those two seeds, by removing nodes the agent wrongly locates itself on rather than by detecting the false edges; it does not help in the seed with thousands of false edges. The trajectory-roadmap experiment uses only seed 0.
 
 ## Reproduce
 
@@ -599,6 +652,12 @@ for s in 0 1 2; do SMWM_ENV=env_car_allo python roadmap_robust.py --model car_al
 for s in 0 1 2; do SMWM_ENV=env_car python roadmap_robust.py --model car_s$s.pt; done
 python table_exp5.py && python fig_exp5.py
 
+# experiment 6: design diagnostic on held-out data seed 9, then the deletion rules aimed at mislocalisation
+for s in 0 1 2; do SMWM_ENV=env_car_allo python diag_verify.py car_allo_s$s.pt; done
+for s in 0 1 2; do SMWM_ENV=env_car_allo python roadmap_robust.py --model car_allo_s$s.pt --exp6; done
+for s in 0 1 2; do SMWM_ENV=env_car python roadmap_robust.py --model car_s$s.pt --exp6; done
+python table_exp6.py
+
 # animations
 python anim.py dot; python anim.py car
 ```
@@ -625,8 +684,10 @@ Trained checkpoints are included in `checkpoints/` (about 1.7 MB each), and all 
 | `diag_twinedge.py` | Does the forward check accept each state's other-room twin as a one-step edge? |
 | `diag_paths.py` | Which false edges (wall-crossing, inside a room, first or last hop) lie on the label-free roadmap's behind-the-wall paths |
 | `table_exp4.py`, `fig_exp4.py` | Tables, pre-registered verdicts and figure for experiment 4 |
-| `roadmap_robust.py` | Label-free roadmap variants robust to false edges: soft cost, two-way check, deletion of failed edges |
+| `roadmap_robust.py` | Label-free roadmap variants robust to false edges: soft cost, two-way check, deletion of failed edges, and the experiment-6 deletion rules (`--exp6`) |
 | `table_exp5.py`, `fig_exp5.py` | Tables, pre-registered verdicts and figure for experiment 5 |
+| `diag_verify.py` | Which label-free single-step check tells a traversed graph edge from a false one |
+| `table_exp6.py` | Tables and pre-registered verdicts for experiment 6 |
 | `diagnose.py` | Latent probe, PCA and roadmap connectivity |
 | `figs.py`, `fig_rq1_units.py`, `fig_arch.py`, `fig_env.py`, `fig_latent.py`, `anim.py` | Figures and animations |
 | `third_party/smwm_toy/` | Model definitions and schematic from the official SMWM repository (MIT) |

@@ -1,0 +1,146 @@
+{
+ "car_allo_s0.pt": {
+  "model": "car_allo_s0.pt",
+  "n_cross": 4696,
+  "n_other": 6000,
+  "r_reach": 0.5172846913337708,
+  "cross_valid": 0.0,
+  "other_valid": 0.5435,
+  "arrive (V3)": {
+   "accepts_invalid_cross": 0.9686967632027257,
+   "accepts_invalid_other": 0.986126323475721,
+   "rejects_valid": 0.00030665440049064706
+  },
+  "edge shorter than r_reach": {
+   "accepts_invalid_cross": 0.18228279386712096,
+   "accepts_invalid_other": 0.1113545089448704,
+   "rejects_valid": 0.8804047838086476
+  },
+  "inv_err <= q95": {
+   "accepts_invalid_cross": 0.9146081771720613,
+   "accepts_invalid_other": 0.9331872946330778,
+   "rejects_valid": 0.005213124808341
+  },
+  "fwd_err <= q95": {
+   "accepts_invalid_cross": 0.9867972742759795,
+   "accepts_invalid_other": 0.982110259218693,
+   "rejects_valid": 0.006746396810794235
+  },
+  "pix >= q5": {
+   "accepts_invalid_cross": 0.6756814310051107,
+   "accepts_invalid_other": 0.8608981380065718,
+   "rejects_valid": 0.17233977307574364
+  },
+  "inv_err <= q50": {
+   "accepts_invalid_cross": 0.34987223168654175,
+   "accepts_invalid_other": 0.4895947426067908,
+   "rejects_valid": 0.3676786261882858
+  },
+  "fwd_err <= q50": {
+   "accepts_invalid_cross": 0.741695059625213,
+   "accepts_invalid_other": 0.6575392479006937,
+   "rejects_valid": 0.14443422263109476
+  },
+  "pix >= q50": {
+   "accepts_invalid_cross": 0.11839863713798977,
+   "accepts_invalid_other": 0.3577948156261409,
+   "rejects_valid": 0.6550137994480221
+  }
+ },
+ "car_allo_s1.pt": {
+  "model": "car_allo_s1.pt",
+  "n_cross": 114,
+  "n_other": 6000,
+  "r_reach": 0.5536669492721558,
+  "cross_valid": 0.0,
+  "other_valid": 0.5041666666666667,
+  "arrive (V3)": {
+   "accepts_invalid_cross": 1.0,
+   "accepts_invalid_other": 0.986890756302521,
+   "rejects_valid": 0.001322314049586777
+  },
+  "edge shorter than r_reach": {
+   "accepts_invalid_cross": 0.45614035087719296,
+   "accepts_invalid_other": 0.1815126050420168,
+   "rejects_valid": 0.8383471074380165
+  },
+  "inv_err <= q95": {
+   "accepts_invalid_cross": 0.8421052631578947,
+   "accepts_invalid_other": 0.9354621848739496,
+   "rejects_valid": 0.0049586776859504135
+  },
+  "fwd_err <= q95": {
+   "accepts_invalid_cross": 1.0,
+   "accepts_invalid_other": 0.9845378151260504,
+   "rejects_valid": 0.005289256198347108
+  },
+  "pix >= q5": {
+   "accepts_invalid_cross": 0.43859649122807015,
+   "accepts_invalid_other": 0.837983193277311,
+   "rejects_valid": 0.17983471074380164
+  },
+  "inv_err <= q50": {
+   "accepts_invalid_cross": 0.08771929824561403,
+   "accepts_invalid_other": 0.44605042016806723,
+   "rejects_valid": 0.38380165289256196
+  },
+  "fwd_err <= q50": {
+   "accepts_invalid_cross": 0.7105263157894737,
+   "accepts_invalid_other": 0.6712605042016807,
+   "rejects_valid": 0.18115702479338844
+  },
+  "pix >= q50": {
+   "accepts_invalid_cross": 0.0,
+   "accepts_invalid_other": 0.3905882352941176,
+   "rejects_valid": 0.6482644628099173
+  }
+ },
+ "car_allo_s2.pt": {
+  "model": "car_allo_s2.pt",
+  "n_cross": 88,
+  "n_other": 6000,
+  "r_reach": 0.4711484909057617,
+  "cross_valid": 0.0,
+  "other_valid": 0.5305,
+  "arrive (V3)": {
+   "accepts_invalid_cross": 1.0,
+   "accepts_invalid_other": 0.9900603478878239,
+   "rejects_valid": 0.0015708451146716933
+  },
+  "edge shorter than r_reach": {
+   "accepts_invalid_cross": 0.36363636363636365,
+   "accepts_invalid_other": 0.1288604898828541,
+   "rejects_valid": 0.8451146716933711
+  },
+  "inv_err <= q95": {
+   "accepts_invalid_cross": 0.9886363636363636,
+   "accepts_invalid_other": 0.9499467518636848,
+   "rejects_valid": 0.004084197298146403
+  },
+  "fwd_err <= q95": {
+   "accepts_invalid_cross": 1.0,
+   "accepts_invalid_other": 0.987220447284345,
+   "rejects_valid": 0.007225887527489789
+  },
+  "pix >= q5": {
+   "accepts_invalid_cross": 0.4090909090909091,
+   "accepts_invalid_other": 0.8807241746538871,
+   "rejects_valid": 0.17530631479736097
+  },
+  "inv_err <= q50": {
+   "accepts_invalid_cross": 0.19318181818181818,
+   "accepts_invalid_other": 0.5008874689385872,
+   "rejects_valid": 0.3810870248193528
+  },
+  "fwd_err <= q50": {
+   "accepts_invalid_cross": 0.9204545454545454,
+   "accepts_invalid_other": 0.7405040823571175,
+   "rejects_valid": 0.1470311027332705
+  },
+  "pix >= q50": {
+   "accepts_invalid_cross": 0.03409090909090909,
+   "accepts_invalid_other": 0.38800141995030174,
+   "rejects_valid": 0.6685516808042727
+  }
+ }
+}

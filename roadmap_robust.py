@@ -10,6 +10,12 @@ nodes, forward check with the median threshold for edges and links, anchor polic
           prune_e restores the graph at the start of every task; prune_p keeps deletions across tasks
           (same-room tasks first, then behind-the-wall tasks, in a fixed order).
   twoway+prune_p : V2 and V3p together.
+Experiment 6 (all persistent, like prune_p):
+  prune_p_rerun  : prune_p again, with the extra deletion logging (must reproduce prune_p)
+  blame_p        : V4, when edge j->k fails right after edge i->j was confirmed, delete i->j as well
+  blame_belief_p : V5, V4 + localisation continuity: the agent looks for "its" node first among the node
+                   it was on and that node's graph successors; only if none is within r_reach does it fall
+                   back to the nearest node anywhere
 The check that decides a deletion uses only the agent's own observation. True edge validity is recorded
 for diagnostics only.
 
@@ -33,13 +39,16 @@ import roadmap_traj as rt
 
 pe, env = rt.pe, rt.env
 VARIANTS = ("base", "soft", "twoway", "prune_e", "prune_p", "twoway+prune_p")
+VARIANTS_EXP6 = ("prune_p_rerun", "blame_p", "blame_belief_p")
 
 
 class RobustRoadmap(rt.GRoadmap):
-    def __init__(self, wm, pos, tedges, cal, tau, r_reach, soft=False, twoway=False, prune=None):
+    def __init__(self, wm, pos, tedges, cal, tau, r_reach, soft=False, twoway=False, prune=None, blame=False,
+                 belief=False):
         super().__init__(wm, pos, tedges, cal, "check", link_mode="chk", tau=tau, policy="anchor", r_reach=r_reach)
         n = len(pos)
         self.prune, self.n_resolve, self.pruned = prune, 0, []
+        self.blame, self.use_belief, self.last_ok, self.belief = blame, belief, None, None
         tkeys = set((tedges[:, 0] * n + tedges[:, 1]).tolist()) if len(tedges) else set()
         keep = np.ones(len(self.I), bool)
         if twoway:
@@ -75,7 +84,7 @@ class RobustRoadmap(rt.GRoadmap):
         n = len(self.Z)
         d = (self.Z - zg).norm(dim=1).numpy()
         self._goal = (self.goal_links, d[self.goal_links] + self.hop)
-        self.pending = None
+        self.pending, self.last_ok, self.belief = None, None, None
 
     def _resolve(self):
         n = len(self.Z)
@@ -86,23 +95,37 @@ class RobustRoadmap(rt.GRoadmap):
         self.ctg, self.succ = dist[:n], pred[:n]
         self.n_resolve += 1
 
-    def verify(self, z):
-        """V3: called with the agent's new latent after a step taken along graph edge i->j."""
-        if self.pending is None:
-            return
-        i, j = self.pending
-        self.pending = None
-        if float((z[0] - self.Z[j]).norm()) < self.r_reach:
-            return
+    def _delete(self, i, j, blamed=False):
+        if self.G[i, j] == 0:
+            return False
         G = self.G.tolil()
-        if G[i, j] == 0:
-            return
         G[i, j] = 0
         self.G = G.tocsr()
         self.G.eliminate_zeros()
         k = np.searchsorted(self.edge_keys, i * len(self.Z) + j)
-        self.pruned.append(dict(valid=bool(self.edge_valid[k]), cross=bool(self.rooms[i] * self.rooms[j] == -1)))
-        self._resolve()
+        ra = int(env.room(np.asarray(self.step_from)[None])[0])  # diagnostic: room the agent actually stepped from
+        self.pruned.append(dict(valid=bool(self.edge_valid[k]), cross=bool(self.rooms[i] * self.rooms[j] == -1),
+                                other_room=bool(ra * self.rooms[i] == -1), blamed=blamed))
+        return True
+
+    def verify(self, z):
+        """V3: called with the agent's new latent after a step taken along graph edge i->j."""
+        if self.pending is None:
+            self.last_ok = None
+            return
+        i, j = self.pending
+        self.pending = None
+        if float((z[0] - self.Z[j]).norm()) < self.r_reach:
+            self.last_ok = (i, j)
+            self.belief = j
+            return
+        changed = self._delete(i, j)
+        if self.blame and self.last_ok is not None and self.last_ok[1] == i:
+            changed = self._delete(*self.last_ok, blamed=True) or changed
+        self.last_ok = None
+        self.belief = i
+        if changed:
+            self._resolve()
 
     def act(self, z, zg):
         """The anchor policy of GRoadmap, recording the graph edge it follows (for V3)."""
@@ -112,6 +135,12 @@ class RobustRoadmap(rt.GRoadmap):
             return self.wm.h(z, zg2)[0]
         d = (self.Z - z).norm(dim=1).numpy()
         near = np.where((d < self.r_reach) & np.isfinite(self.ctg))[0]
+        if self.use_belief and self.belief is not None:
+            cand = np.r_[self.belief, self.G[self.belief].indices]
+            local = cand[(d[cand] < self.r_reach) & np.isfinite(self.ctg[cand])]
+            if len(local):
+                near = local
+        self.step_from = self.cur_pos.copy()
         if len(near):
             i = near[np.argmin(self.ctg[near] + d[near])]
             j = self.succ[i]
@@ -120,6 +149,7 @@ class RobustRoadmap(rt.GRoadmap):
             if self.prune and i != j:
                 self.pending = (int(i), int(j))
             return self.wm.h(z, self.Z[j][None])[0]
+        self.belief = None
         return pe.Roadmap.act(self, z, zg)
 
 
@@ -170,6 +200,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True)
     ap.add_argument("--variants", default=",".join(VARIANTS))
+    ap.add_argument("--exp6", action="store_true", help="run the experiment-6 variants instead")
     ap.add_argument("--dseeds", default="0,1,2")
     args = ap.parse_args()
     torch.set_num_threads(2)
@@ -180,16 +211,20 @@ if __name__ == "__main__":
     res = json.load(open(out)) if os.path.exists(out) else {}
     tasks = {k: pe.make_tasks(np.random.default_rng(11), k, 100) for k in ("same", "cross")}
     budgets = {"same": [20], "cross": [40, 80]}
+    vlist = VARIANTS_EXP6 if args.exp6 else args.variants.split(",")
     for ds in [int(x) for x in args.dseeds.split(",")]:
         pos, tedges = rt.trajectory_nodes(2000, 100 + ds)
-        for v in args.variants.split(","):
+        for v in vlist:
             key = f"ds{ds}/{v}"
             if key in res.get("runs", {}):
                 print("skip", key, flush=True)
                 continue
             t0 = time.time()
             rm = RobustRoadmap(wm, pos, tedges, cal, tau, r_reach, soft=v == "soft", twoway=v.startswith("twoway"),
-                               prune={"prune_e": "episode", "prune_p": "persist", "twoway+prune_p": "persist"}.get(v))
+                               prune={"prune_e": "episode", "prune_p": "persist", "twoway+prune_p": "persist",
+                                      "prune_p_rerun": "persist", "blame_p": "persist",
+                                      "blame_belief_p": "persist"}.get(v),
+                               blame=v.startswith("blame"), belief=v == "blame_belief_p")
             entry = dict(graph=dict(rm.stats))
             for tk in ("same", "cross"):
                 eps = [run_episode(wm, rm, s, g, max(budgets[tk])) for s, g in tasks[tk]]
@@ -200,7 +235,9 @@ if __name__ == "__main__":
                 entry[f"{tk}_episodes"] = eps
             pr = rm.pruned
             entry["pruned"] = dict(total=len(pr), truly_invalid=int(sum(not x["valid"] for x in pr)),
-                                   cross_wall=int(sum(x["cross"] for x in pr)))
+                                   cross_wall=int(sum(x["cross"] for x in pr)),
+                                   agent_in_other_room=int(sum(x["other_room"] for x in pr)),
+                                   blamed=int(sum(x["blamed"] for x in pr)))
             G = rm.G.tocoo()
             entry["graph_after"] = dict(edges=int(G.nnz), edges_cross_wall=int((rm.rooms[G.row] * rm.rooms[G.col] == -1).sum()))
             res.setdefault("runs", {})[key] = entry
