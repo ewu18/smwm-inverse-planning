@@ -256,7 +256,7 @@ def proposal_reliability(wm, rng, cal, n=400):
         act = a.numpy() * env.MAXD
         land = env.step(P, act)
         exec_err = _state_err(land, Q)
-        want = (Q - P).astype(float)
+        want = (Q[:, :2] - P[:, :2]).astype(float)  # position part only (states may carry a heading)
         cos = (act * want).sum(1) / (np.linalg.norm(act, axis=1) * np.linalg.norm(want, axis=1) + 1e-9) if getattr(env, "ACTION_IS_DISPLACEMENT", True) else np.full(len(P), np.nan)
         out[name] = dict(exec_err_mean=float(exec_err.mean()), reached=float((exec_err <= SUCCESS_PX).mean()),
                          flagged=float((err > cal["tau"]).mean()), cos_mean=float(cos.mean()),

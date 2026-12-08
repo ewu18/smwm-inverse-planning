@@ -7,6 +7,7 @@ Loss, optimizer and hyperparameters follow the official toy/train.py:
 Optional (not in the official recipe):
   --traj K    train on random-action trajectories of K steps (ntrain // K of them, so the
               number of one-step transitions is unchanged); a batch holds whole trajectories.
+  --ms_until E  apply the multi-step loss only in epochs 1..E (the head keeps being evaluated, not trained)
   --lam_ms L  add a multi-step inverse loss (as in AC-State, Lamb et al. 2022):
               L * MSE(h_ms(z_t, z_{t+k}, k/K), a_t/scale), k ~ U{2..K}, t ~ U{0..K-k},
               K pairs per trajectory. h_ms is a separate head; planners keep using h.
@@ -37,6 +38,7 @@ ap.add_argument("--warmup", type=int, default=0)  # epochs with inverse loss onl
 ap.add_argument("--snap", default="", help="comma list of epochs at which to also keep a copy, e.g. 5,10,15")
 ap.add_argument("--traj", type=int, default=0, help="trajectory length K (0 = i.i.d. one-step transitions)")
 ap.add_argument("--lam_ms", type=float, default=0.0, help="weight of the multi-step inverse loss (needs --traj)")
+ap.add_argument("--ms_until", type=int, default=0, help="apply the multi-step loss only up to this epoch (0 = always)")
 args = ap.parse_args()
 snaps = {int(e) for e in args.snap.split(",") if e}
 
@@ -86,13 +88,15 @@ for ep in range(1, args.epochs + 1):
             li = F.mse_loss(inv(z[:, :-1].reshape(-1, 64), z[:, 1:].reshape(-1, 64)), a.reshape(-1, 2))
             loss = lf + args.lam * li
             if args.lam_ms > 0:
+                # draw (k, t) every step even after --ms_until, so the random stream does not depend on it
                 kk = rng_ms.integers(2, K + 1, (tb, K))
                 tt = (rng_ms.random((tb, K)) * (K - kk + 1)).astype(int)
                 row = np.repeat(np.arange(tb), K)
                 z0, zk = z[row, tt.ravel()], z[row, (tt + kk).ravel()]
                 kin = torch.from_numpy((kk.ravel() / K).astype(np.float32))[:, None]
                 lm = F.mse_loss(inv_ms(torch.cat([z0, zk, kin], 1)), a[row, tt.ravel()])
-                loss = loss + args.lam_ms * lm
+                if not args.ms_until or ep <= args.ms_until:
+                    loss = loss + args.lam_ms * lm
                 tm += lm.item()
             opt.zero_grad(set_to_none=True)
             loss.backward()
@@ -100,7 +104,7 @@ for ep in range(1, args.epochs + 1):
             tf += lf.item(); ti += li.item(); nb += 1
         print(f"epoch {ep}/{args.epochs} fwd {tf/nb:.6f} inv {ti/nb:.5f} ms {tm/nb:.5f} ({time.time()-t0:.0f}s)", flush=True)
         ckpt = {"encoder": enc.state_dict(), "forward": fwd.state_dict(), "inverse": inv.state_dict(),
-                "epoch": ep, "seed": args.seed, "traj": K, "lam_ms": args.lam_ms}
+                "epoch": ep, "seed": args.seed, "traj": K, "lam_ms": args.lam_ms, "ms_until": args.ms_until}
         if args.lam_ms > 0:
             ckpt["inverse_ms"] = inv_ms.state_dict()
         torch.save(ckpt, os.path.join(HERE, "checkpoints", args.out))
