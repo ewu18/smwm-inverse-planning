@@ -1,0 +1,7 @@
+ds0/chain_p            same 0.96 cross@80 0.00 | edges 28105 crosswall 1148 -> 1098 | pruned {'total': 650, 'truly_invalid': 312, 'cross_wall': 50, 'agent_in_other_room': 391, 'blamed': 323} | cross {'invalid_edge_on_path': 80, 'no_path': 20} (29s)
+ds0/suspect_p          same 0.96 cross@80 0.00 | edges 28105 crosswall 1148 -> 1126 | pruned {'total': 442, 'truly_invalid': 201, 'cross_wall': 22, 'agent_in_other_room': 329, 'blamed': 99} | cross {'invalid_edge_on_path': 80, 'no_path': 20} (28s)
+ds1/chain_p            same 0.95 cross@80 0.00 | edges 26509 crosswall 1189 -> 1157 | pruned {'total': 542, 'truly_invalid': 265, 'cross_wall': 32, 'agent_in_other_room': 338, 'blamed': 240} | cross {'invalid_edge_on_path': 80, 'no_path': 20} (28s)
+ds1/suspect_p          same 0.95 cross@80 0.00 | edges 26509 crosswall 1189 -> 1174 | pruned {'total': 367, 'truly_invalid': 170, 'cross_wall': 15, 'agent_in_other_room': 276, 'blamed': 57} | cross {'invalid_edge_on_path': 80, 'no_path': 20} (28s)
+ds2/chain_p            same 0.97 cross@80 0.01 | edges 29598 crosswall 3457 -> 3414 | pruned {'total': 599, 'truly_invalid': 317, 'cross_wall': 43, 'agent_in_other_room': 384, 'blamed': 304} | cross {'invalid_edge_on_path': 78, 'no_path': 21, 'success': 1} (29s)
+ds2/suspect_p          same 0.97 cross@80 0.00 | edges 29598 crosswall 3457 -> 3445 | pruned {'total': 422, 'truly_invalid': 217, 'cross_wall': 12, 'agent_in_other_room': 322, 'blamed': 91} | cross {'invalid_edge_on_path': 79, 'no_path': 21} (28s)
+done

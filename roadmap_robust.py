@@ -16,6 +16,11 @@ Experiment 6 (all persistent, like prune_p):
   blame_belief_p : V5, V4 + localisation continuity: the agent looks for "its" node first among the node
                    it was on and that node's graph successors; only if none is within r_reach does it fall
                    back to the nearest node anywhere
+Experiment 7 (all persistent, on top of prune_p):
+  chain_p        : V6, when an edge fails, also delete the graph edges confirmed in the last K_WINDOW
+                   consecutive edge steps (a step that does not follow a graph edge breaks the chain)
+  suspect_p      : V7, every traversed edge is scored: "bad" if a failure follows within K_WINDOW edge steps,
+                   "good" if the next K_WINDOW edge steps all pass; delete it when bad >= 2 and bad > good
 The check that decides a deletion uses only the agent's own observation. True edge validity is recorded
 for diagnostics only.
 
@@ -40,15 +45,18 @@ import roadmap_traj as rt
 pe, env = rt.pe, rt.env
 VARIANTS = ("base", "soft", "twoway", "prune_e", "prune_p", "twoway+prune_p")
 VARIANTS_EXP6 = ("prune_p_rerun", "blame_p", "blame_belief_p")
+VARIANTS_EXP7 = ("chain_p", "suspect_p")
+K_WINDOW = 3  # chosen on the held-out design diagnostic (diag_multistep.py, roadmap-data seed 9)
 
 
 class RobustRoadmap(rt.GRoadmap):
     def __init__(self, wm, pos, tedges, cal, tau, r_reach, soft=False, twoway=False, prune=None, blame=False,
-                 belief=False):
+                 belief=False, chain=False, suspect=False):
         super().__init__(wm, pos, tedges, cal, "check", link_mode="chk", tau=tau, policy="anchor", r_reach=r_reach)
         n = len(pos)
         self.prune, self.n_resolve, self.pruned = prune, 0, []
         self.blame, self.use_belief, self.last_ok, self.belief = blame, belief, None, None
+        self.chain_mode, self.suspect_mode, self.chain, self.watch, self.score = chain, suspect, [], [], {}
         tkeys = set((tedges[:, 0] * n + tedges[:, 1]).tolist()) if len(tedges) else set()
         keep = np.ones(len(self.I), bool)
         if twoway:
@@ -85,6 +93,7 @@ class RobustRoadmap(rt.GRoadmap):
         d = (self.Z - zg).norm(dim=1).numpy()
         self._goal = (self.goal_links, d[self.goal_links] + self.hop)
         self.pending, self.last_ok, self.belief = None, None, None
+        self.chain, self.watch = [], []
 
     def _resolve(self):
         n = len(self.Z)
@@ -112,16 +121,37 @@ class RobustRoadmap(rt.GRoadmap):
         """V3: called with the agent's new latent after a step taken along graph edge i->j."""
         if self.pending is None:
             self.last_ok = None
+            self.chain, self.watch = [], []  # a step off the graph breaks the chain; unscored edges are dropped
             return
         i, j = self.pending
         self.pending = None
         if float((z[0] - self.Z[j]).norm()) < self.r_reach:
             self.last_ok = (i, j)
             self.belief = j
+            if self.chain_mode:
+                self.chain = (self.chain + [(i, j)])[-K_WINDOW:]
+            if self.suspect_mode:
+                keep = []
+                for e, n in self.watch:
+                    if n + 1 >= K_WINDOW:
+                        self.score.setdefault(e, [0, 0])[1] += 1  # good
+                    else:
+                        keep.append((e, n + 1))
+                self.watch = keep + [((i, j), 0)]
             return
         changed = self._delete(i, j)
         if self.blame and self.last_ok is not None and self.last_ok[1] == i:
             changed = self._delete(*self.last_ok, blamed=True) or changed
+        if self.chain_mode:
+            for e in self.chain:
+                changed = self._delete(*e, blamed=True) or changed
+        if self.suspect_mode:
+            for e, _ in self.watch:
+                sc = self.score.setdefault(e, [0, 0])
+                sc[0] += 1  # bad
+                if sc[0] >= 2 and sc[0] > sc[1]:
+                    changed = self._delete(*e, blamed=True) or changed
+        self.chain, self.watch = [], []
         self.last_ok = None
         self.belief = i
         if changed:
@@ -201,6 +231,7 @@ if __name__ == "__main__":
     ap.add_argument("--model", required=True)
     ap.add_argument("--variants", default=",".join(VARIANTS))
     ap.add_argument("--exp6", action="store_true", help="run the experiment-6 variants instead")
+    ap.add_argument("--exp7", action="store_true", help="run the experiment-7 variants instead")
     ap.add_argument("--dseeds", default="0,1,2")
     args = ap.parse_args()
     torch.set_num_threads(2)
@@ -211,7 +242,7 @@ if __name__ == "__main__":
     res = json.load(open(out)) if os.path.exists(out) else {}
     tasks = {k: pe.make_tasks(np.random.default_rng(11), k, 100) for k in ("same", "cross")}
     budgets = {"same": [20], "cross": [40, 80]}
-    vlist = VARIANTS_EXP6 if args.exp6 else args.variants.split(",")
+    vlist = VARIANTS_EXP7 if args.exp7 else VARIANTS_EXP6 if args.exp6 else args.variants.split(",")
     for ds in [int(x) for x in args.dseeds.split(",")]:
         pos, tedges = rt.trajectory_nodes(2000, 100 + ds)
         for v in vlist:
@@ -223,8 +254,10 @@ if __name__ == "__main__":
             rm = RobustRoadmap(wm, pos, tedges, cal, tau, r_reach, soft=v == "soft", twoway=v.startswith("twoway"),
                                prune={"prune_e": "episode", "prune_p": "persist", "twoway+prune_p": "persist",
                                       "prune_p_rerun": "persist", "blame_p": "persist",
-                                      "blame_belief_p": "persist"}.get(v),
-                               blame=v.startswith("blame"), belief=v == "blame_belief_p")
+                                      "blame_belief_p": "persist", "chain_p": "persist",
+                                      "suspect_p": "persist"}.get(v),
+                               blame=v.startswith("blame"), belief=v == "blame_belief_p",
+                               chain=v == "chain_p", suspect=v == "suspect_p")
             entry = dict(graph=dict(rm.stats))
             for tk in ("same", "cross"):
                 eps = [run_episode(wm, rm, s, g, max(budgets[tk])) for s, g in tasks[tk]]
