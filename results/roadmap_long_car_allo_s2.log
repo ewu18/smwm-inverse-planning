@@ -1,0 +1,74 @@
+ds0/prune_p    tasks 1-100     success 0.72 | wall-crossing left 34 | deleted 243 (valid 133) | {'invalid_edge_on_path': 8, 'no_path': 20, 'success': 72}
+ds0/prune_p    tasks 101-200   success 0.54 | wall-crossing left 34 | deleted 286 (valid 158) | {'invalid_edge_on_path': 7, 'success': 54, 'no_path': 39}
+ds0/prune_p    tasks 201-300   success 0.61 | wall-crossing left 34 | deleted 330 (valid 177) | {'success': 61, 'no_path': 34, 'invalid_edge_on_path': 5}
+ds0/prune_p    tasks 301-400   success 0.63 | wall-crossing left 34 | deleted 365 (valid 194) | {'success': 63, 'no_path': 31, 'invalid_edge_on_path': 6}
+ds0/prune_p    tasks 401-500   success 0.59 | wall-crossing left 33 | deleted 388 (valid 206) | {'invalid_edge_on_path': 4, 'success': 59, 'no_path': 37}
+ds0/prune_p    tasks 501-600   success 0.57 | wall-crossing left 33 | deleted 398 (valid 211) | {'success': 57, 'no_path': 36, 'invalid_edge_on_path': 7}
+ds0/prune_p    tasks 601-700   success 0.67 | wall-crossing left 33 | deleted 422 (valid 223) | {'success': 67, 'no_path': 31, 'invalid_edge_on_path': 2}
+ds0/prune_p    tasks 1-100     success 0.72 | wall-crossing left 34 | deleted 243 (valid 133) | {'invalid_edge_on_path': 8, 'no_path': 20, 'success': 72}
+ds0/prune_p    tasks 101-200   success 0.54 | wall-crossing left 34 | deleted 286 (valid 158) | {'invalid_edge_on_path': 7, 'success': 54, 'no_path': 39}
+ds0/prune_p    tasks 201-300   success 0.61 | wall-crossing left 34 | deleted 330 (valid 177) | {'success': 61, 'no_path': 34, 'invalid_edge_on_path': 5}
+ds0/prune_p    tasks 301-400   success 0.63 | wall-crossing left 34 | deleted 365 (valid 194) | {'success': 63, 'no_path': 31, 'invalid_edge_on_path': 6}
+ds0/prune_p    tasks 401-500   success 0.59 | wall-crossing left 33 | deleted 388 (valid 206) | {'invalid_edge_on_path': 4, 'success': 59, 'no_path': 37}
+ds0/prune_p    tasks 501-600   success 0.57 | wall-crossing left 33 | deleted 398 (valid 211) | {'success': 57, 'no_path': 36, 'invalid_edge_on_path': 7}
+ds0/prune_p    tasks 601-700   success 0.67 | wall-crossing left 33 | deleted 422 (valid 223) | {'success': 67, 'no_path': 31, 'invalid_edge_on_path': 2}
+ds0/prune_p    tasks 701-800   success 0.76 | wall-crossing left 33 | deleted 454 (valid 242) | {'no_path': 20, 'invalid_edge_on_path': 4, 'success': 76}
+ds0/prune_p    tasks 801-900   success 0.60 | wall-crossing left 33 | deleted 474 (valid 253) | {'success': 60, 'no_path': 37, 'invalid_edge_on_path': 3}
+ds0/prune_p    tasks 901-1000  success 0.61 | wall-crossing left 33 | deleted 487 (valid 261) | {'no_path': 36, 'success': 61, 'invalid_edge_on_path': 3}
+ds0/prune_p done (110s)
+ds0/suspect_p  tasks 1-100     success 0.73 | wall-crossing left 22 | deleted 307 (valid 147) | {'invalid_edge_on_path': 8, 'no_path': 19, 'success': 73}
+ds0/suspect_p  tasks 101-200   success 0.53 | wall-crossing left 22 | deleted 343 (valid 166) | {'invalid_edge_on_path': 7, 'success': 53, 'no_path': 40}
+ds0/suspect_p  tasks 201-300   success 0.63 | wall-crossing left 22 | deleted 391 (valid 184) | {'success': 63, 'no_path': 33, 'invalid_edge_on_path': 4}
+ds0/suspect_p  tasks 301-400   success 0.65 | wall-crossing left 22 | deleted 420 (valid 199) | {'success': 65, 'no_path': 33, 'invalid_edge_on_path': 2}
+ds0/suspect_p  tasks 401-500   success 0.58 | wall-crossing left 22 | deleted 435 (valid 208) | {'no_path': 39, 'success': 58, 'invalid_edge_on_path': 3}
+ds0/suspect_p  tasks 501-600   success 0.59 | wall-crossing left 22 | deleted 444 (valid 213) | {'success': 59, 'no_path': 36, 'invalid_edge_on_path': 5}
+ds0/suspect_p  tasks 601-700   success 0.64 | wall-crossing left 22 | deleted 465 (valid 227) | {'success': 64, 'no_path': 33, 'invalid_edge_on_path': 3}
+ds0/suspect_p  tasks 701-800   success 0.75 | wall-crossing left 22 | deleted 515 (valid 251) | {'no_path': 22, 'invalid_edge_on_path': 3, 'success': 75}
+ds0/suspect_p  tasks 801-900   success 0.58 | wall-crossing left 22 | deleted 531 (valid 260) | {'success': 58, 'no_path': 39, 'invalid_edge_on_path': 3}
+ds0/suspect_p  tasks 901-1000  success 0.60 | wall-crossing left 22 | deleted 555 (valid 276) | {'no_path': 37, 'success': 60, 'invalid_edge_on_path': 3}
+ds0/suspect_p done (109s)
+ds1/prune_p    tasks 1-100     success 0.67 | wall-crossing left 52 | deleted 381 (valid 221) | {'invalid_edge_on_path': 13, 'no_path': 20, 'success': 67}
+ds1/prune_p    tasks 101-200   success 0.60 | wall-crossing left 52 | deleted 462 (valid 266) | {'valid_path_but_failed': 1, 'success': 60, 'invalid_edge_on_path': 7, 'no_path': 32}
+ds1/prune_p    tasks 201-300   success 0.70 | wall-crossing left 52 | deleted 515 (valid 301) | {'success': 70, 'no_path': 27, 'invalid_edge_on_path': 3}
+ds1/prune_p    tasks 301-400   success 0.65 | wall-crossing left 52 | deleted 553 (valid 325) | {'success': 65, 'no_path': 26, 'invalid_edge_on_path': 9}
+ds1/prune_p    tasks 401-500   success 0.59 | wall-crossing left 52 | deleted 629 (valid 350) | {'invalid_edge_on_path': 7, 'success': 59, 'no_path': 34}
+ds1/prune_p    tasks 501-600   success 0.64 | wall-crossing left 52 | deleted 649 (valid 363) | {'success': 64, 'no_path': 29, 'invalid_edge_on_path': 7}
+ds1/prune_p    tasks 601-700   success 0.68 | wall-crossing left 52 | deleted 672 (valid 374) | {'success': 68, 'no_path': 28, 'invalid_edge_on_path': 4}
+ds1/prune_p    tasks 701-800   success 0.72 | wall-crossing left 47 | deleted 762 (valid 410) | {'no_path': 22, 'success': 72, 'invalid_edge_on_path': 6}
+ds1/prune_p    tasks 801-900   success 0.59 | wall-crossing left 47 | deleted 799 (valid 424) | {'success': 59, 'invalid_edge_on_path': 7, 'no_path': 34}
+ds1/prune_p    tasks 901-1000  success 0.65 | wall-crossing left 47 | deleted 818 (valid 434) | {'no_path': 30, 'success': 65, 'invalid_edge_on_path': 5}
+ds1/prune_p done (106s)
+ds1/suspect_p  tasks 1-100     success 0.63 | wall-crossing left 37 | deleted 643 (valid 359) | {'invalid_edge_on_path': 17, 'no_path': 20, 'success': 63}
+ds1/suspect_p  tasks 101-200   success 0.60 | wall-crossing left 37 | deleted 686 (valid 386) | {'valid_path_but_failed': 1, 'success': 60, 'invalid_edge_on_path': 7, 'no_path': 32}
+ds1/suspect_p  tasks 201-300   success 0.68 | wall-crossing left 37 | deleted 742 (valid 423) | {'success': 68, 'no_path': 28, 'invalid_edge_on_path': 4}
+ds1/suspect_p  tasks 301-400   success 0.64 | wall-crossing left 35 | deleted 803 (valid 455) | {'success': 64, 'no_path': 27, 'invalid_edge_on_path': 9}
+ds1/suspect_p  tasks 401-500   success 0.59 | wall-crossing left 35 | deleted 851 (valid 473) | {'success': 59, 'no_path': 35, 'invalid_edge_on_path': 6}
+ds1/suspect_p  tasks 501-600   success 0.65 | wall-crossing left 35 | deleted 869 (valid 487) | {'success': 65, 'no_path': 29, 'invalid_edge_on_path': 6}
+ds1/suspect_p  tasks 601-700   success 0.68 | wall-crossing left 35 | deleted 894 (valid 500) | {'success': 68, 'no_path': 28, 'invalid_edge_on_path': 4}
+ds1/suspect_p  tasks 701-800   success 0.71 | wall-crossing left 30 | deleted 965 (valid 540) | {'no_path': 23, 'success': 71, 'invalid_edge_on_path': 6}
+ds1/suspect_p  tasks 801-900   success 0.60 | wall-crossing left 30 | deleted 1006 (valid 556) | {'success': 60, 'invalid_edge_on_path': 6, 'no_path': 34}
+ds1/suspect_p  tasks 901-1000  success 0.66 | wall-crossing left 30 | deleted 1025 (valid 567) | {'no_path': 29, 'success': 66, 'invalid_edge_on_path': 5}
+ds1/suspect_p done (112s)
+ds2/prune_p    tasks 1-100     success 0.62 | wall-crossing left 142 | deleted 507 (valid 277) | {'invalid_edge_on_path': 19, 'no_path': 19, 'success': 62}
+ds2/prune_p    tasks 101-200   success 0.59 | wall-crossing left 142 | deleted 559 (valid 301) | {'success': 59, 'invalid_edge_on_path': 7, 'no_path': 34}
+ds2/prune_p    tasks 201-300   success 0.62 | wall-crossing left 142 | deleted 604 (valid 333) | {'success': 62, 'no_path': 29, 'invalid_edge_on_path': 9}
+ds2/prune_p    tasks 301-400   success 0.64 | wall-crossing left 142 | deleted 636 (valid 343) | {'success': 64, 'no_path': 28, 'invalid_edge_on_path': 8}
+ds2/prune_p    tasks 401-500   success 0.56 | wall-crossing left 142 | deleted 696 (valid 376) | {'success': 56, 'no_path': 30, 'invalid_edge_on_path': 14}
+ds2/prune_p    tasks 501-600   success 0.56 | wall-crossing left 142 | deleted 737 (valid 406) | {'success': 56, 'no_path': 31, 'invalid_edge_on_path': 13}
+ds2/prune_p    tasks 601-700   success 0.64 | wall-crossing left 139 | deleted 821 (valid 436) | {'invalid_edge_on_path': 10, 'success': 64, 'no_path': 26}
+ds2/prune_p    tasks 701-800   success 0.74 | wall-crossing left 139 | deleted 949 (valid 527) | {'no_path': 14, 'success': 74, 'invalid_edge_on_path': 12}
+ds2/prune_p    tasks 801-900   success 0.63 | wall-crossing left 139 | deleted 978 (valid 540) | {'no_path': 33, 'invalid_edge_on_path': 4, 'success': 63}
+ds2/prune_p    tasks 901-1000  success 0.65 | wall-crossing left 139 | deleted 1019 (valid 558) | {'no_path': 29, 'success': 65, 'invalid_edge_on_path': 6}
+ds2/prune_p done (116s)
+ds2/suspect_p  tasks 1-100     success 0.63 | wall-crossing left 125 | deleted 677 (valid 378) | {'invalid_edge_on_path': 18, 'no_path': 19, 'success': 63}
+ds2/suspect_p  tasks 101-200   success 0.58 | wall-crossing left 125 | deleted 748 (valid 408) | {'success': 58, 'invalid_edge_on_path': 8, 'no_path': 34}
+ds2/suspect_p  tasks 201-300   success 0.62 | wall-crossing left 120 | deleted 820 (valid 452) | {'success': 62, 'no_path': 29, 'invalid_edge_on_path': 9}
+ds2/suspect_p  tasks 301-400   success 0.67 | wall-crossing left 120 | deleted 844 (valid 461) | {'success': 67, 'no_path': 27, 'invalid_edge_on_path': 6}
+ds2/suspect_p  tasks 401-500   success 0.59 | wall-crossing left 120 | deleted 877 (valid 475) | {'success': 59, 'no_path': 30, 'invalid_edge_on_path': 11}
+ds2/suspect_p  tasks 501-600   success 0.58 | wall-crossing left 120 | deleted 905 (valid 492) | {'success': 58, 'no_path': 32, 'invalid_edge_on_path': 10}
+ds2/suspect_p  tasks 601-700   success 0.64 | wall-crossing left 120 | deleted 942 (valid 508) | {'invalid_edge_on_path': 9, 'success': 64, 'no_path': 27}
+ds2/suspect_p  tasks 701-800   success 0.75 | wall-crossing left 120 | deleted 1081 (valid 599) | {'no_path': 14, 'success': 75, 'invalid_edge_on_path': 11}
+ds2/suspect_p  tasks 801-900   success 0.63 | wall-crossing left 120 | deleted 1106 (valid 611) | {'no_path': 33, 'invalid_edge_on_path': 4, 'success': 63}
+ds2/suspect_p  tasks 901-1000  success 0.66 | wall-crossing left 120 | deleted 1137 (valid 626) | {'no_path': 30, 'success': 66, 'invalid_edge_on_path': 4}
+ds2/suspect_p done (116s)
+done
