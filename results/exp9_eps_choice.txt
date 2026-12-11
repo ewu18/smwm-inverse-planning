@@ -1,0 +1,2 @@
+allo eps = 0.1 (wall-crossing edges on data seed 9, summed over s0-s2: none 4898, 0.1 5156, 0.01 6216, 0.001 14161; all pass the valid-kept condition)
+ego eps = 0.1 (none 12034, 0.1 17743, 0.01 39390, 0.001 156100; all pass)

@@ -11,6 +11,10 @@ Optional (not in the official recipe):
   --lam_ms L  add a multi-step inverse loss (as in AC-State, Lamb et al. 2022):
               L * MSE(h_ms(z_t, z_{t+k}, k/K), a_t/scale), k ~ U{2..K}, t ~ U{0..K-k},
               K pairs per trajectory. h_ms is a separate head; planners keep using h.
+  --lam_neg L  add a check-negative loss (experiment 9, arm R; i.i.d. data only):
+              L * mean relu(log kappa + log sg(mean e_pos) - log e_neg), where
+              e = ||g(z, clamp(h(z, z'))) - z'||^2 is the planner's forward check (squared), e_pos on the
+              batch's real transitions and e_neg on random pairs (z_i, z'_j), j != i (cyclic shift of z').
 """
 import argparse
 import os
@@ -39,6 +43,10 @@ ap.add_argument("--snap", default="", help="comma list of epochs at which to als
 ap.add_argument("--traj", type=int, default=0, help="trajectory length K (0 = i.i.d. one-step transitions)")
 ap.add_argument("--lam_ms", type=float, default=0.0, help="weight of the multi-step inverse loss (needs --traj)")
 ap.add_argument("--ms_until", type=int, default=0, help="apply the multi-step loss only up to this epoch (0 = always)")
+ap.add_argument("--lam_neg", type=float, default=0.0, help="weight of the check-negative loss (i.i.d. data only)")
+ap.add_argument("--kappa", type=float, default=10.0, help="required ratio e_neg / mean e_pos for the check-negative loss")
+ap.add_argument("--neg_detach_pos", type=int, default=0,
+                help="1 = stop the gradient through mean e_pos (the pre-registered form; it collapses, see README)")
 args = ap.parse_args()
 snaps = {int(e) for e in args.snap.split(",") if e}
 
@@ -47,6 +55,8 @@ torch.manual_seed(args.seed)
 rng = np.random.default_rng(1000 + args.seed)
 K = args.traj
 assert args.lam_ms == 0 or K >= 2, "--lam_ms needs --traj >= 2"
+assert args.lam_neg == 0 or K == 0, "--lam_neg is implemented for i.i.d. data only"
+rng_neg = np.random.default_rng(3000 + args.seed)  # separate stream: batch order matches --lam_neg 0
 if K == 0:
     P, A, Q = env.sample_transitions(args.ntrain, rng)
 else:  # trajectories: X[i, t] state, U[i, t] action taken at X[i, t]
@@ -112,7 +122,7 @@ for ep in range(1, args.epochs + 1):
             torch.save(ckpt, os.path.join(HERE, "checkpoints", args.out.replace(".pt", f"_ep{ep}.pt")))
         continue
     perm = rng.permutation(args.ntrain)
-    tf = ti = 0.0
+    tf = ti = tn = 0.0
     nb = 0
     for i in range(0, args.ntrain - bs + 1, bs):
         idx = perm[i:i + bs]
@@ -124,13 +134,27 @@ for ep in range(1, args.epochs + 1):
         lf = F.mse_loss(fwd(z1, a), z2)
         li = F.mse_loss(inv(z1, z2), a)
         loss = li if ep <= args.warmup else lf + args.lam * li
+        if args.lam_neg > 0:
+            # Check-negative loss (experiment 9, arm R): the planner's forward check
+            # e = ||g(z, clamp(h(z, z'))) - z'||^2 should be at least kappa times larger on a random
+            # pair (z_i, z'_j), j != i, than on average over the real transitions of the batch.
+            zn = torch.roll(z2, shifts=int(rng_neg.integers(1, len(z2))), dims=0)
+            e_pos = (fwd(z1, inv(z1, z2).clamp(-1, 1)) - z2).pow(2).sum(1)
+            e_neg = (fwd(z1, inv(z1, zn).clamp(-1, 1)) - zn).pow(2).sum(1)
+            ep_mean = e_pos.mean().detach() if args.neg_detach_pos else e_pos.mean()
+            ln = F.relu(np.log(args.kappa) + torch.log(ep_mean + 1e-12) - torch.log(e_neg + 1e-12)).mean()
+            loss = loss + args.lam_neg * ln
+            tn += ln.item()
         opt.zero_grad(set_to_none=True)
         loss.backward()
         opt.step()
         tf += lf.item(); ti += li.item(); nb += 1
-    print(f"epoch {ep}/{args.epochs} fwd {tf/nb:.6f} inv {ti/nb:.5f} ({time.time()-t0:.0f}s)", flush=True)
+    neg = f" neg {tn/nb:.5f}" if args.lam_neg > 0 else ""
+    print(f"epoch {ep}/{args.epochs} fwd {tf/nb:.6f} inv {ti/nb:.5f}{neg} ({time.time()-t0:.0f}s)", flush=True)
     ckpt = {"encoder": enc.state_dict(), "forward": fwd.state_dict(), "inverse": inv.state_dict(),
             "epoch": ep, "seed": args.seed}
+    if args.lam_neg > 0:
+        ckpt.update(lam_neg=args.lam_neg, kappa=args.kappa)
     torch.save(ckpt, os.path.join(HERE, "checkpoints", args.out))
     if ep in snaps:  # intermediate copy, e.g. car_s1.pt -> car_s1_ep5.pt
         torch.save(ckpt, os.path.join(HERE, "checkpoints", args.out.replace(".pt", f"_ep{ep}.pt")))

@@ -6,3 +6,5 @@ __pycache__/
 checkpoints/car_allo_s*_ep*.pt
 checkpoints/car_o0_s*_ep*.pt
 checkpoints/car_o1l*_s*_ep*.pt
+checkpoints/car_allo_rn*_s*_ep*.pt
+checkpoints/car_rn*_s*_ep*.pt

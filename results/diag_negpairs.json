@@ -1,0 +1,14 @@
+{
+ "env_car_allo": {
+  "n_pairs": 20000,
+  "within_reach_distance": 0.1229,
+  "truly_reachable": 0.0216,
+  "truly_reachable_cross_room": 5e-05
+ },
+ "env_car": {
+  "n_pairs": 20000,
+  "within_reach_distance": 0.12665,
+  "truly_reachable": 0.0119,
+  "truly_reachable_cross_room": 0.0
+ }
+}

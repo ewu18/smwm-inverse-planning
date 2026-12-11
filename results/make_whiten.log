@@ -1,0 +1,8 @@
+car_allo_s0_w.pt {'eps': 0.1, 'n_floored': 60, 'lam_max': 1.4524317337664878, 'lam_min': 0.00012958668371278306}
+car_allo_s1_w.pt {'eps': 0.1, 'n_floored': 59, 'lam_max': 1.1209353641270028, 'lam_min': 0.0001029035190481182}
+car_allo_s2_w.pt {'eps': 0.1, 'n_floored': 59, 'lam_max': 1.0145497094341902, 'lam_min': 9.897948726212167e-05}
+car_allo_s3_w.pt {'eps': 0.1, 'n_floored': 59, 'lam_max': 0.8653310178092655, 'lam_min': 7.463062019405727e-05}
+car_allo_s4_w.pt {'eps': 0.1, 'n_floored': 60, 'lam_max': 0.8926416118448851, 'lam_min': 6.147282893300198e-05}
+car_s0_w.pt {'eps': 0.1, 'n_floored': 58, 'lam_max': 1.2001186244496787, 'lam_min': 0.00024965233218123597}
+car_s1_w.pt {'eps': 0.1, 'n_floored': 58, 'lam_max': 1.0765547752957985, 'lam_min': 0.0002845559199577565}
+car_s2_w.pt {'eps': 0.1, 'n_floored': 58, 'lam_max': 0.7096040441485689, 'lam_min': 0.00016537787460992623}

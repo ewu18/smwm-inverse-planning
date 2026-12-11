@@ -44,23 +44,36 @@ class WM:
         for m in (self.enc, self.fwd, self.inv):
             m.eval()
         self.calls = 0  # forward + inverse evaluations (per sample)
+        # Optional fixed affine change of latent coordinates (experiment 9, arm W): every planner then
+        # works with zw = (z - mu) W^T; g and h map back to the model's own coordinates internally.
+        # Checkpoints without the "whiten" entry are unaffected.
+        self.wh = None
+        if "whiten" in ck:
+            w = ck["whiten"]
+            self.wh = (w["mu"].float(), w["W"].float(), w["Winv"].float())
+
+    def _to_w(self, z):
+        return z if self.wh is None else (z - self.wh[0]) @ self.wh[1].T
+
+    def _from_w(self, zw):
+        return zw if self.wh is None else zw @ self.wh[2].T + self.wh[0]
 
     @torch.no_grad()
     def encode(self, pos, bs=512):
         out = []
         for i in range(0, len(pos), bs):
             out.append(self.enc(torch.from_numpy(env.render(pos[i:i + bs]))))
-        return torch.cat(out)
+        return self._to_w(torch.cat(out))
 
     @torch.no_grad()
     def g(self, z, a):
         self.calls += len(z)
-        return self.fwd(z, a)
+        return self._to_w(self.fwd(self._from_w(z), a))
 
     @torch.no_grad()
     def h(self, z, z2):
         self.calls += len(z)
-        return self.inv(z, z2).clamp(-1, 1)
+        return self.inv(self._from_w(z), self._from_w(z2)).clamp(-1, 1)
 
 
 # ------------------------------------------------------------------ calibration

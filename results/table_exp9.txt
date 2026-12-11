@@ -1,0 +1,55 @@
+Pilot car_allo_rn: 1 | control train_car_allo_s0.log: fwd 0.001298, inv 0.00887 | lam_neg=1: fwd 0.000357 (0.28x), inv 0.01095 (1.23x) -> pass | lam_neg=01: fwd 0.001264 (0.97x), inv 0.00918 (1.03x) -> pass | 001: not run
+Pilot car_rn: 1 | control train_car_s0.log: fwd 0.001991, inv 0.00602 | lam_neg=1: fwd 0.000414 (0.21x), inv 0.00853 (1.42x) -> pass | lam_neg=01: fwd 0.001624 (0.82x), inv 0.00673 (1.12x) -> pass | 001: not run
+
+### Allocentric car (main)
+
+| Condition | Seed | Wall-crossing edges (ds 0 / 1 / 2) | Total | Change | Valid candidates kept | Kept edges truly valid | Same room | Behind wall | Behind wall + V3p | Behind wall, position gate (diag.) | Twin closer than 4 px | Exact-twin acceptance | Fwd / inv loss vs control | CEM 30 iterations |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Control (SMWM) | 0 | 1,148 / 1,189 / 3,457 | 5,794 | – | 38% | 51% | 95% | 0% | 0% | 65% | 55% | 0.84% | – | 95% |
+| Control (SMWM) | 1 | 70 / 50 / 234 | 354 | – | 45% | 50% | 95% | 0% | 27% | 47% | 2% | 0.05% | – | 93% |
+| Control (SMWM) | 2 | 34 / 52 / 143 | 229 | – | 39% | 50% | 97% | 14% | 67% | 67% | 18% | 0.01% | – | 94% |
+| Control (SMWM) | 3 | 1,242 / 1,333 / 3,029 | 5,604 | – | 41% | 50% | 96% | 0% | 1% | 60% | 43% | 0.96% | – | 94% |
+| Control (SMWM) | 4 | 0 / 4 / 12 | 16 | – | 42% | 42% | 95% | 21% | 67% | 56% | 0% | 0.00% | – | 98% |
+| W: whitened metric | 0 | 1,214 / 1,160 / 3,454 | 5,828 | +1% | 41% | 48% | 92% | 0% | 17% | 61% | 34% | 0.92% | – | – |
+| W: whitened metric | 1 | 110 / 81 / 242 | 433 | +22% | 46% | 50% | 93% | 2% | 23% | 47% | 2% | 0.08% | – | – |
+| W: whitened metric | 2 | 14 / 34 / 61 | 109 | -52% | 41% | 50% | 96% | 14% | 53% | 66% | 5% | 0.01% | – | – |
+| W: whitened metric | 3 | 982 / 1,062 / 2,521 | 4,565 | -19% | 44% | 52% | 95% | 0% | 10% | 58% | 23% | 0.71% | – | – |
+| W: whitened metric | 4 | 1 / 1 / 2 | 4 | -75% | 45% | 40% | 94% | 34% | 74% | 71% | 0% | 0.00% | – | – |
+| R: check negatives (λ_R = 1) | 0 | 0 / 0 / 1 | 1 | -100% | 33% | 77% | 96% | 77% | 84% | 77% | 0% | 0.00% | 0.28 / 1.23 | 81% |
+| R: check negatives (λ_R = 1) | 1 | 0 / 0 / 2 | 2 | -99% | 31% | 77% | 96% | 86% | 88% | 86% | 0% | 0.00% | 0.32 / 1.19 | 78% |
+| R: check negatives (λ_R = 1) | 2 | 0 / 0 / 1 | 1 | -100% | 32% | 75% | 96% | 88% | 75% | 89% | 0% | 0.00% | 0.34 / 1.26 | 69% |
+| R: check negatives (λ_R = 1) | 3 | 0 / 0 / 1 | 1 | -100% | 37% | 75% | 96% | 68% | 74% | 66% | 0% | 0.00% | 0.36 / 1.30 | 65% |
+| R: check negatives (λ_R = 1) | 4 | 0 / 0 / 1 | 1 | -94% | 35% | 74% | 98% | 78% | 90% | 78% | 0% | 0.00% | 0.32 / 1.26 | 84% |
+
+- W: whitened metric: aliased seeds [0, 3]; aliased seeds halved: False; no seed up >50% and >100: True; C1 valid candidates kept: True; C2 same room: True -> **no clear effect**
+  means over seeds: edges 2,399 -> 2,188; same room 96% -> 94%; behind wall 7% -> 10%; behind wall + V3p 33% -> 35%
+- R: check negatives (λ_R = 1): aliased seeds [0, 3]; aliased seeds halved: True; no seed up >50% and >100: True; C1 valid candidates kept: False; C2 same room: True; C3 losses <= 1.5x: True; C4 CEM 30: False -> **reduces, with a cost**
+  means over seeds: edges 2,399 -> 1; same room 96% -> 97%; behind wall 7% -> 79%; behind wall + V3p 33% -> 82%
+
+### Egocentric car (secondary)
+
+| Condition | Seed | Wall-crossing edges (ds 0 / 1 / 2) | Total | Change | Valid candidates kept | Kept edges truly valid | Same room | Behind wall | Behind wall + V3p | Behind wall, position gate (diag.) | Twin closer than 4 px | Exact-twin acceptance | Fwd / inv loss vs control | CEM 30 iterations |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Control (SMWM) | 0 | 3,602 / 6,105 / 5,023 | 14,730 | – | 39% | 65% | 55% | 0% | 0% | 3% | 63% | 25.29% | – | 95% |
+| Control (SMWM) | 1 | 1,990 / 5,888 / 5,713 | 13,591 | – | 43% | 55% | 41% | 0% | 0% | 0% | 45% | 12.27% | – | 91% |
+| Control (SMWM) | 2 | 263 / 1,424 / 651 | 2,338 | – | 39% | 75% | 68% | 0% | 0% | 13% | 49% | 2.85% | – | 89% |
+| W: whitened metric | 0 | 5,230 / 8,840 / 7,188 | 21,258 | +44% | 43% | 53% | 41% | 0% | 0% | 3% | 45% | 25.39% | – | – |
+| W: whitened metric | 1 | 3,412 / 8,792 / 8,418 | 20,622 | +52% | 47% | 39% | 24% | 0% | 0% | 0% | 21% | 12.24% | – | – |
+| W: whitened metric | 2 | 202 / 1,167 / 489 | 1,858 | -21% | 43% | 64% | 52% | 0% | 0% | 5% | 14% | 1.80% | – | – |
+| R: check negatives (λ_R = 1) | 0 | 0 / 0 / 0 | 0 | -100% | 37% | 85% | 70% | 29% | 23% | 29% | 0% | 0.00% | 0.21 / 1.42 | 74% |
+| R: check negatives (λ_R = 1) | 1 | 0 / 0 / 0 | 0 | -100% | 38% | 86% | 72% | 32% | 18% | 32% | 0% | 0.00% | 0.27 / 1.20 | 56% |
+| R: check negatives (λ_R = 1) | 2 | 0 / 0 / 0 | 0 | -100% | 36% | 83% | 70% | 26% | 38% | 26% | 0% | 0.00% | 0.50 / 1.56 | 74% |
+
+- W: whitened metric: aliased seeds [0, 1, 2]; aliased seeds halved: False; no seed up >50% and >100: False; C1 valid candidates kept: True; C2 same room: False -> **no clear effect**
+  means over seeds: edges 10,220 -> 14,579; same room 55% -> 39%; behind wall 0% -> 0%; behind wall + V3p 0% -> 0%
+- R: check negatives (λ_R = 1): aliased seeds [0, 1, 2]; aliased seeds halved: True; no seed up >50% and >100: True; C1 valid candidates kept: True; C2 same room: True; C3 losses <= 1.5x: False; C4 CEM 30: False -> **reduces, with a cost**
+  means over seeds: edges 10,220 -> 0; same room 55% -> 71%; behind wall 0% -> 29%; behind wall + V3p 0% -> 26%
+
+### RQ1 and the exploratory CEM diagnostic (mean over training seeds)
+
+| World | Model | CEM default start, 1 / 2 / 4 / 8 / 30 iterations | CEM inverse start, 1 / 2 / 4 / 8 / 30 | Inverse only (same room) | Spearman: latent vs true distance | Relative 1-step / 5-step rollout error |
+|---|---|---|---|---|---|---|
+| Allocentric | SMWM | 66 / 83 / 92 / 93 / 95 | 95 / 96 / 97 / 96 / 96 | 92% | 0.85 | 0.26 / 0.26 |
+| Allocentric | R | 28 / 53 / 66 / 71 / 75 | 94 / 94 / 90 / 85 / 85 | 92% | 0.95 | 0.25 / 0.35 |
+| Egocentric | SMWM | 3 / 16 / 52 / 88 / 92 | 26 / 44 / 70 / 87 / 91 | 12% | 0.76 | 0.31 / 0.28 |
+| Egocentric | R | 9 / 34 / 64 / 65 / 68 | 45 / 58 / 70 / 73 / 76 | 11% | 0.96 | 0.36 / 0.47 |

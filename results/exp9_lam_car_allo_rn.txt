@@ -1,0 +1,5 @@
+1
+control train_car_allo_s0.log: fwd 0.001298, inv 0.00887
+lam_neg=1: fwd 0.000357 (0.28x), inv 0.01095 (1.23x) -> pass
+lam_neg=01: fwd 0.001264 (0.97x), inv 0.00918 (1.03x) -> pass
+001: not run
