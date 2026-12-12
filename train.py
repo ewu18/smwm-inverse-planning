@@ -17,6 +17,8 @@ Optional (not in the official recipe):
               batch's real transitions and e_neg on random pairs (z_i, z'_j), j != i (cyclic shift of z').
   --lam_pos L  add L * mean e_pos with the same e as above, as a plain (not logarithmic) term
               (experiment 11: a non-collapsing form of the real-transition half; i.i.d. data only).
+  --lam_fwd_sum L  add L * mean ||g(z, a) - z'||^2 with the TRUE action a, summed over latent dimensions
+              (experiment 12: same units as --lam_pos, but without the inverse model; i.i.d. data only).
 """
 import argparse
 import os
@@ -51,6 +53,8 @@ ap.add_argument("--neg_detach_pos", type=int, default=0,
                 help="1 = stop the gradient through mean e_pos (the pre-registered form; it collapses, see README)")
 ap.add_argument("--lam_pos", type=float, default=0.0,
                 help="weight of the plain real-transition check error mean e_pos (experiment 11)")
+ap.add_argument("--lam_fwd_sum", type=float, default=0.0,
+                help="weight of the summed forward error with true actions (experiment 12)")
 ap.add_argument("--neg_detach_neg", type=int, default=0,
                 help="1 = stop the gradient through e_neg (experiment 10, arm P: only the real-transition half acts)")
 args = ap.parse_args()
@@ -63,6 +67,7 @@ K = args.traj
 assert args.lam_ms == 0 or K >= 2, "--lam_ms needs --traj >= 2"
 assert args.lam_neg == 0 or K == 0, "--lam_neg is implemented for i.i.d. data only"
 assert args.lam_pos == 0 or K == 0, "--lam_pos is implemented for i.i.d. data only"
+assert args.lam_fwd_sum == 0 or K == 0, "--lam_fwd_sum is implemented for i.i.d. data only"
 rng_neg = np.random.default_rng(3000 + args.seed)  # separate stream: batch order matches --lam_neg 0
 if K == 0:
     P, A, Q = env.sample_transitions(args.ntrain, rng)
@@ -129,7 +134,7 @@ for ep in range(1, args.epochs + 1):
             torch.save(ckpt, os.path.join(HERE, "checkpoints", args.out.replace(".pt", f"_ep{ep}.pt")))
         continue
     perm = rng.permutation(args.ntrain)
-    tf = ti = tn = tp = 0.0
+    tf = ti = tn = tp = tw = 0.0
     nb = 0
     for i in range(0, args.ntrain - bs + 1, bs):
         idx = perm[i:i + bs]
@@ -159,17 +164,25 @@ for ep in range(1, args.epochs + 1):
             lp = e_pos2.mean()
             loss = loss + args.lam_pos * lp
             tp += lp.item()
+        if args.lam_fwd_sum > 0:
+            # Summed forward error with the true action (experiment 12): the --lam_pos term without the inverse model.
+            lw = (fwd(z1, a) - z2).pow(2).sum(1).mean()
+            loss = loss + args.lam_fwd_sum * lw
+            tw += lw.item()
         opt.zero_grad(set_to_none=True)
         loss.backward()
         opt.step()
         tf += lf.item(); ti += li.item(); nb += 1
     neg = f" neg {tn/nb:.5f}" if args.lam_neg > 0 else ""
     neg += f" pos {tp/nb:.6f}" if args.lam_pos > 0 else ""
+    neg += f" fsum {tw/nb:.6f}" if args.lam_fwd_sum > 0 else ""
     print(f"epoch {ep}/{args.epochs} fwd {tf/nb:.6f} inv {ti/nb:.5f}{neg} ({time.time()-t0:.0f}s)", flush=True)
     ckpt = {"encoder": enc.state_dict(), "forward": fwd.state_dict(), "inverse": inv.state_dict(),
             "epoch": ep, "seed": args.seed}
     if args.lam_pos > 0:
         ckpt["lam_pos"] = args.lam_pos
+    if args.lam_fwd_sum > 0:
+        ckpt["lam_fwd_sum"] = args.lam_fwd_sum
     if args.lam_neg > 0:
         ckpt.update(lam_neg=args.lam_neg, kappa=args.kappa, neg_detach_pos=args.neg_detach_pos,
                     neg_detach_neg=args.neg_detach_neg)
