@@ -133,6 +133,11 @@ SMWM_ENV=env_car_allo python train.py --seed 3 --lam_neg 0.1 --out car_allo_rn01
 # diag_crosswall / diag_twinedge / diag_twin / diag_alias, roadmap_robust.py --variants prune_p, diag_cemcost.py
 python table_exp11.py > results/table_exp11.txt
 
+# experiment 12: forward-weight control (pre-registration and seed-7 smoke test: results/exp12_prereg.md, results/smoke12_F.log)
+for s in 0 3; do SMWM_ENV=env_car_allo python train.py --seed $s --lam_fwd_sum 1 --out car_allo_f12_s$s.pt --snap 5,10,15; done
+# then, per model: diag_spread.py (>> results/exp12_latent_spread.txt) and the experiment-11 evaluation
+python table_exp12.py > results/table_exp12.txt
+
 # animations
 python anim.py dot; python anim.py car
 ```

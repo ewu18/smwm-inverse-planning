@@ -1,0 +1,4 @@
+ds0/prune_p            same 0.86 cross@80 0.40 | edges 24813 crosswall 0 -> 0 | pruned {'total': 44, 'truly_invalid': 18, 'cross_wall': 0, 'agent_in_other_room': 3, 'blamed': 0} | cross {'success': 40, 'no_path': 58, 'invalid_edge_on_path': 2} (23s)
+ds1/prune_p            same 0.86 cross@80 0.47 | edges 22383 crosswall 0 -> 0 | pruned {'total': 40, 'truly_invalid': 24, 'cross_wall': 0, 'agent_in_other_room': 0, 'blamed': 0} | cross {'success': 47, 'no_path': 53} (25s)
+ds2/prune_p            same 0.84 cross@80 0.56 | edges 24717 crosswall 3 -> 0 | pruned {'total': 44, 'truly_invalid': 17, 'cross_wall': 3, 'agent_in_other_room': 2, 'blamed': 0} | cross {'success': 56, 'no_path': 44} (21s)
+done

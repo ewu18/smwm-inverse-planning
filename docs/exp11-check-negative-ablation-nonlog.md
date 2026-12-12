@@ -1,6 +1,6 @@
 # Experiment 11: A non-collapsing ablation of the check-negative term
 
-[← Experiment 10](exp10-check-negative-ablation.md) · [Index](../README.md#experiments)
+[← Experiment 10](exp10-check-negative-ablation.md) · [Index](../README.md#experiments) · [Experiment 12 →](exp12-forward-weight-control.md)
 
 **Question.** Experiment 10 could not say which half of the R term separates the rooms, because in its logarithmic form each half alone collapses the latent. With a form in which each half can be trained alone, which half does the work?
 
@@ -68,4 +68,4 @@
 
 ---
 
-[← Experiment 10](exp10-check-negative-ablation.md) · [Index](../README.md#experiments)
+[← Experiment 10](exp10-check-negative-ablation.md) · [Index](../README.md#experiments) · [Experiment 12 →](exp12-forward-weight-control.md)

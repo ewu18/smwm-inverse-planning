@@ -1,0 +1,10 @@
+2026-12-12 16:14:22 queue start
+2026-12-12 16:14:22 train car_allo_f12_s0 start
+2026-12-12 16:36:37 train car_allo_f12_s0 end
+2026-12-12 16:36:37 train car_allo_f12_s3 start
+2026-12-12 16:56:03 train car_allo_f12_s3 end
+2026-12-12 16:56:08 eval car_allo_f12_s0 start
+2026-12-12 17:08:34 eval car_allo_f12_s0 end
+2026-12-12 17:08:37 eval car_allo_f12_s3 start
+2026-12-12 17:21:02 eval car_allo_f12_s3 end
+2026-12-12 17:21:02 ALL_DONE

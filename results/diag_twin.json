@@ -782,5 +782,21 @@
   "twin_closer_than_4px": 0.0,
   "d_twin_median": 2.286798119544983,
   "d_4px_median": 0.4876168817281723
+ },
+ "car_allo_f12_s0.pt": {
+  "room_probe_acc": 1.0,
+  "n_queries": 2000,
+  "rho_median": 3.645804407839229,
+  "twin_closer_than_4px": 0.0,
+  "d_twin_median": 0.4467744529247284,
+  "d_4px_median": 0.12619666755199432
+ },
+ "car_allo_f12_s3.pt": {
+  "room_probe_acc": 1.0,
+  "n_queries": 2000,
+  "rho_median": 3.4742739654721886,
+  "twin_closer_than_4px": 0.0,
+  "d_twin_median": 0.4004102051258087,
+  "d_4px_median": 0.11655635759234428
  }
 }
