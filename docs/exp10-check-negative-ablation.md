@@ -1,6 +1,6 @@
 # Experiment 10: Which half of the check-negative term does the work?
 
-[← Experiment 9](exp09-representation.md) · [Index](../README.md#experiments)
+[← Experiment 9](exp09-representation.md) · [Index](../README.md#experiments) · [Experiment 11 →](exp11-check-negative-ablation-nonlog.md)
 
 
 **Question.** The R term of experiment 9, λ · mean relu(log κ + log mean e_pos − log e_neg), sends gradients through both halves: it pulls the check error on real transitions (e_pos) down and pushes it on random pairs (e_neg) up. Which half separates the rooms?
@@ -46,4 +46,4 @@
 
 ---
 
-[← Experiment 9](exp09-representation.md) · [Index](../README.md#experiments)
+[← Experiment 9](exp09-representation.md) · [Index](../README.md#experiments) · [Experiment 11 →](exp11-check-negative-ablation-nonlog.md)

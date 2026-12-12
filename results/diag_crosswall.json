@@ -790,5 +790,181 @@
    1167,
    489
   ]
+ },
+ "car_allo_b11_s0.pt": {
+  "near_wall": [
+   0,
+   0,
+   1
+  ],
+  "twin_like": [
+   0,
+   0,
+   0
+  ],
+  "other": [
+   0,
+   0,
+   0
+  ],
+  "total": [
+   0,
+   0,
+   1
+  ]
+ },
+ "car_allo_b11_s3.pt": {
+  "near_wall": [
+   0,
+   0,
+   1
+  ],
+  "twin_like": [
+   0,
+   0,
+   0
+  ],
+  "other": [
+   0,
+   0,
+   0
+  ],
+  "total": [
+   0,
+   0,
+   1
+  ]
+ },
+ "car_allo_p11_s0.pt": {
+  "near_wall": [
+   0,
+   0,
+   1
+  ],
+  "twin_like": [
+   0,
+   0,
+   0
+  ],
+  "other": [
+   0,
+   0,
+   0
+  ],
+  "total": [
+   0,
+   0,
+   1
+  ]
+ },
+ "car_allo_p11_s3.pt": {
+  "near_wall": [
+   0,
+   0,
+   1
+  ],
+  "twin_like": [
+   0,
+   0,
+   0
+  ],
+  "other": [
+   0,
+   0,
+   0
+  ],
+  "total": [
+   0,
+   0,
+   1
+  ]
+ },
+ "car_allo_n11_s0.pt": {
+  "near_wall": [
+   0,
+   0,
+   1
+  ],
+  "twin_like": [
+   0,
+   0,
+   0
+  ],
+  "other": [
+   0,
+   0,
+   0
+  ],
+  "total": [
+   0,
+   0,
+   1
+  ]
+ },
+ "car_allo_n11_s3.pt": {
+  "near_wall": [
+   0,
+   0,
+   2
+  ],
+  "twin_like": [
+   0,
+   0,
+   0
+  ],
+  "other": [
+   0,
+   0,
+   0
+  ],
+  "total": [
+   0,
+   0,
+   2
+  ]
+ },
+ "car_allo_rn01_s3.pt": {
+  "near_wall": [
+   0,
+   0,
+   1
+  ],
+  "twin_like": [
+   0,
+   0,
+   0
+  ],
+  "other": [
+   0,
+   0,
+   0
+  ],
+  "total": [
+   0,
+   0,
+   1
+  ]
+ },
+ "car_allo_rn01_s0.pt": {
+  "near_wall": [
+   0,
+   0,
+   1
+  ],
+  "twin_like": [
+   0,
+   0,
+   0
+  ],
+  "other": [
+   0,
+   0,
+   0
+  ],
+  "total": [
+   0,
+   0,
+   1
+  ]
  }
 }

@@ -121,6 +121,18 @@ for s in 0 3; do
 done
 python table_exp10.py
 
+# experiment 11: non-collapsing ablation (pre-registration and smoke tests on seed 7: results/exp11_prereg.md, results/smoke11_*.log)
+for s in 0 3; do
+  SMWM_ENV=env_car_allo python train.py --seed $s --lam_pos 1 --lam_neg 0.1 --neg_detach_pos 1 --out car_allo_b11_s$s.pt --snap 5,10,15
+  SMWM_ENV=env_car_allo python train.py --seed $s --lam_pos 1 --out car_allo_p11_s$s.pt --snap 5,10,15
+  SMWM_ENV=env_car_allo python train.py --seed $s --lam_neg 0.1 --neg_detach_pos 1 --out car_allo_n11_s$s.pt --snap 5,10,15
+done
+SMWM_ENV=env_car_allo python train.py --seed 3 --lam_neg 0.1 --out car_allo_rn01_s3.pt --snap 5,10,15
+# then, per model (and car_allo_rn01_s0): diag_spread.py (>> results/exp11_latent_spread.txt), and unless collapsed the
+# experiment-9 evaluation: plan_eval.py, cem_inv30.py, roadmap_traj.py with the five experiment-4 variants,
+# diag_crosswall / diag_twinedge / diag_twin / diag_alias, roadmap_robust.py --variants prune_p, diag_cemcost.py
+python table_exp11.py > results/table_exp11.txt
+
 # animations
 python anim.py dot; python anim.py car
 ```

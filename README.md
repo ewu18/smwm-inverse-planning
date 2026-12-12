@@ -13,7 +13,7 @@ SMWM trains an encoder, a forward model `g(z, a)` and an inverse model `h(z, z')
 - [Findings so far](#findings-so-far)
 - [Idea](#idea) · [Research questions](#research-questions) · [Setup](#setup) · [Unit of compute](#unit-of-compute)
 - Baseline results: [dot world](#results-dot-world-mean-of-3-training-seeds) · [why CEM fails behind the wall](#why-cem-fails-behind-the-wall-dot-world-seed-0) · [car world](#results-car-world-3-training-seeds)
-- [Experiments 1–10](#experiments) (one page each in [`docs/`](docs/))
+- [Experiments 1–11](#experiments) (one page each in [`docs/`](docs/))
 - [Limitations](#limitations) · [Reproduce](docs/reproduce.md) · [Files](#files)
 
 ## Findings so far
@@ -26,7 +26,7 @@ Toy worlds and 3–5 training seeds per condition; each point links to the page 
 4. **Car world: the latent confuses the two rooms.** The room is linearly decodable (94–100%) but tiny in latent distance, in every egocentric car seed and not because of under-training ([2](docs/exp02-seed-aliasing.md)). Neither world-frame actions nor a multi-step inverse term removed this reliably without a cost ([3](docs/exp03-objective-vs-environment.md), [4](docs/exp04-rare-wall-crossing-links.md)).
 5. **A few dozen false wall-crossing edges break shortest-path planning** ([4](docs/exp04-rare-wall-crossing-links.md)). Deleting edges that fail during execution, and keeping the deletions, reaches about 50–65% behind the wall when a graph holds a few hundred false edges and stays near 0% with thousands, even over 1,000 tasks. It works by removing nodes the agent wrongly locates itself on, not by detecting the false edges ([5](docs/exp05-robust-roadmaps.md)–[8](docs/exp08-long-task-sequences.md)).
 6. **A label-free training term that makes the forward check reject random state pairs fixes the graph, at a cost** ([9](docs/exp09-representation.md)). It removes almost all wall-crossing edges; behind-the-wall success of the label-free roadmap, without repair, rises from 7% to 79% (allocentric car, 5 seeds) and from 0% to 29% (egocentric car). CEM with 30 iterations loses 20–24 points. Whitening the latent metric has no clear effect.
-7. **Open: which half of that term does the work.** Each half alone collapses the latent ([10](docs/exp10-check-negative-ablation.md)).
+7. **Which part of that term does the work.** In its logarithmic form each half alone collapses the latent ([10](docs/exp10-check-negative-ablation.md)). In a form whose halves train alone, the random-pair half alone reproduces the full effect, and a plain real-transition term alone, with no random pairs, also removes the wall-crossing edges and gets most of the way (65% vs 85% behind the wall). Both together beat the original term on both counts in the two seeds tested: 85% vs 73% behind the wall, CEM 88% vs 73% (control 94%) ([11](docs/exp11-check-negative-ablation-nonlog.md)).
 
 ## Idea
 
@@ -172,6 +172,7 @@ Each experiment has its own page in [`docs/`](docs/): question, rule fixed in ad
 | [8](docs/exp08-long-task-sequences.md) | Is seed 0 only short of tasks? | No: under 10% after 1,000 tasks; the other seeds plateau at 50–65% |
 | [9](docs/exp09-representation.md) | Can a label-free change to the representation keep the rooms apart? | Check negatives (R): reduces, with a cost (79% / 29% behind the wall, CEM −20 to −24 points); whitened metric: no clear effect |
 | [10](docs/exp10-check-negative-ablation.md) | Which half of the check-negative term does the work? | Each half alone collapses; open |
+| [11](docs/exp11-check-negative-ablation-nonlog.md) | The same question, in a form whose halves train alone | Random-pair half alone: full effect; plain real-transition half alone: partial (edges removed too); both together beat R behind the wall and on CEM (2 seeds) |
 
 ## Limitations
 
@@ -179,7 +180,7 @@ Each experiment has its own page in [`docs/`](docs/): question, rule fixed in ad
 - Roadmap nodes are sampled uniformly over free states, including the doorway. Real offline data may not cover such bottlenecks.
 - The CEM setup (H = 5, 300 samples, 30 iterations) is the one used here, not necessarily the paper's.
 - The car world draws the heading as colour as well as a nose, to make it visible to the small official encoder.
-- All three car-world models confuse the two rooms in their latents (see the seed experiment). No training change tried here (multi-step inverse terms at three strengths, or switched off halfway) reliably reduces the false wall-crossing links in the egocentric car without a cost. In the allocentric car they are rare in two of three seeds, and then shortest-path planning still finds them: a few dozen are enough to break the label-free roadmap. Deleting edges that fail during execution, and keeping the deletions across tasks, recovers 27–67% behind the wall in those two seeds, by removing nodes the agent wrongly locates itself on rather than by detecting the false edges; it does not help in the seed with thousands of false edges, even over 1,000 tasks. A label-free training term that makes the planner's forward check reject random state pairs (experiment 9) removes almost all wall-crossing edges and lets the label-free roadmap reach 79% (allocentric) and 29% (egocentric) behind the wall, but costs CEM 20–24 points; which half of that term does the work is open (experiment 10). The trajectory-roadmap experiment uses only seed 0.
+- All three car-world models confuse the two rooms in their latents (see the seed experiment). No training change tried here (multi-step inverse terms at three strengths, or switched off halfway) reliably reduces the false wall-crossing links in the egocentric car without a cost. In the allocentric car they are rare in two of three seeds, and then shortest-path planning still finds them: a few dozen are enough to break the label-free roadmap. Deleting edges that fail during execution, and keeping the deletions across tasks, recovers 27–67% behind the wall in those two seeds, by removing nodes the agent wrongly locates itself on rather than by detecting the false edges; it does not help in the seed with thousands of false edges, even over 1,000 tasks. A label-free training term that makes the planner's forward check reject random state pairs (experiment 9) removes almost all wall-crossing edges and lets the label-free roadmap reach 79% (allocentric) and 29% (egocentric) behind the wall, but costs CEM 20–24 points; experiments 10 and 11 split the term: either half alone removes the wall-crossing edges, and a non-logarithmic version of both halves costs CEM 6 points (two seeds). The trajectory-roadmap experiment uses only seed 0.
 
 ## Reproduce
 
@@ -194,7 +195,7 @@ The commands for every result are in [`docs/reproduce.md`](docs/reproduce.md). T
 | File | Purpose |
 |---|---|
 | `env.py`, `env_car.py` | Two-room dot world and car world (rendering, dynamics, task helpers) |
-| `train.py` | Official SMWM loss on these worlds; optional snapshots (`--snap`), trajectory data (`--traj`), multi-step inverse term (`--lam_ms`), switching it off after an epoch (`--ms_until`), and the check-negative term of experiments 9 and 10 (`--lam_neg`, `--neg_detach_pos`, `--neg_detach_neg`) |
+| `train.py` | Official SMWM loss on these worlds; optional snapshots (`--snap`), trajectory data (`--traj`), multi-step inverse term (`--lam_ms`), switching it off after an epoch (`--ms_until`), the check-negative term of experiments 9 and 10 (`--lam_neg`, `--neg_detach_pos`, `--neg_detach_neg`), and the plain real-transition term of experiment 11 (`--lam_pos`) |
 | `plan_eval.py` | Planners and RQ1–RQ3 evaluation |
 | `count_units.py` | Compute accounting in the unit above |
 | `horizon_sweep.py`, `horizon_sweep2.py`, `diag_search_vs_model.py` | CEM horizon sweeps and the search-vs-model diagnostic |
@@ -222,6 +223,8 @@ The commands for every result are in [`docs/reproduce.md`](docs/reproduce.md). T
 | `diag_cemcost.py` | Exploratory: latent-distance ordering and multi-step rollout error (why CEM gets worse with R) |
 | `table_exp9.py`, `fig_exp9.py` | Tables, pre-registered verdicts and figure for experiment 9 |
 | `table_exp10.py` | Training-loss table and pre-registered verdicts for experiment 10 |
+| `diag_spread.py` | Latent spread and forward-check statistics (collapse check, experiment 11) |
+| `table_exp11.py` | Tables and pre-registered verdicts for experiment 11 |
 | `diagnose.py` | Latent probe, PCA and roadmap connectivity |
 | `figs.py`, `fig_rq1_units.py`, `fig_arch.py`, `fig_env.py`, `fig_latent.py`, `anim.py` | Figures and animations |
 | `docs/` | One page per experiment, and the commands to reproduce everything |

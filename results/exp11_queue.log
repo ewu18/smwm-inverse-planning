@@ -1,0 +1,32 @@
+2026-12-11 23:16:25 queue start
+2026-12-11 23:16:25 train car_allo_b11_s0 start
+2026-12-11 23:39:37 train car_allo_b11_s0 end
+2026-12-11 23:39:37 train car_allo_b11_s3 start
+2026-12-12 00:00:03 train car_allo_b11_s3 end
+2026-12-12 00:00:03 train car_allo_p11_s0 start
+2026-12-12 00:21:36 train car_allo_p11_s0 end
+2026-12-12 00:21:36 train car_allo_p11_s3 start
+2026-12-12 00:41:10 train car_allo_p11_s3 end
+2026-12-12 00:41:10 train car_allo_n11_s0 start
+2026-12-12 01:01:08 train car_allo_n11_s0 end
+2026-12-12 01:01:08 train car_allo_n11_s3 start
+2026-12-12 01:21:15 train car_allo_n11_s3 end
+2026-12-12 01:21:15 train car_allo_rn01_s3 start
+2026-12-12 01:43:25 train car_allo_rn01_s3 end
+2026-12-12 01:43:29 eval car_allo_b11_s0 start
+2026-12-12 01:52:15 eval car_allo_b11_s0 end
+2026-12-12 01:52:17 eval car_allo_b11_s3 start
+2026-12-12 02:00:54 eval car_allo_b11_s3 end
+2026-12-12 02:00:57 eval car_allo_p11_s0 start
+2026-12-12 02:12:39 eval car_allo_p11_s0 end
+2026-12-12 02:12:42 eval car_allo_p11_s3 start
+2026-12-12 02:26:56 eval car_allo_p11_s3 end
+2026-12-12 02:26:59 eval car_allo_n11_s0 start
+2026-12-12 02:36:20 eval car_allo_n11_s0 end
+2026-12-12 02:36:23 eval car_allo_n11_s3 start
+2026-12-12 02:45:29 eval car_allo_n11_s3 end
+2026-12-12 02:45:31 eval car_allo_rn01_s3 start
+2026-12-12 02:54:58 eval car_allo_rn01_s3 end
+2026-12-12 02:55:01 eval car_allo_rn01_s0 start
+2026-12-12 03:05:02 eval car_allo_rn01_s0 end
+2026-12-12 03:05:02 ALL_DONE

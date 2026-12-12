@@ -1,0 +1,38 @@
+| Condition | Seed | Wall-crossing edges (ds 0 / 1 / 2) | Total | Change | Behind wall | Same room | Valid candidates kept | Kept edges truly valid | Behind wall + V3p | Twin closer than 4 px | Exact-twin acceptance | Fwd / inv loss vs control | CEM 30 iterations | Latent variance | Random pairs passing κ |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Control (SMWM) | 0 | 1,148 / 1,189 / 3,457 | 5,794 | – | 0% | 95% | 38% | 51% | 0% | 55% | 0.84% | – | 95% | 2.93 | 18% |
+| Control (SMWM) | 3 | 1,242 / 1,333 / 3,029 | 5,604 | – | 0% | 96% | 41% | 50% | 1% | 43% | 0.96% | – | 94% | 1.93 | 18% |
+| R: λ = 1 (experiment 9) | 0 | 0 / 0 / 1 | 1 | -100% | 77% | 96% | 33% | 77% | 84% | 0% | 0.00% | 0.28 / 1.23 | 81% | 0.836 | 4% |
+| R: λ = 1 (experiment 9) | 3 | 0 / 0 / 1 | 1 | -100% | 68% | 96% | 37% | 75% | 74% | 0% | 0.00% | 0.36 / 1.30 | 65% | 0.871 | 5% |
+| B: both terms | 0 | 0 / 0 / 1 | 1 | -100% | 84% | 96% | 34% | 63% | 87% | 0% | 0.00% | 0.15 / 1.06 | 83% | 0.808 | 7% |
+| B: both terms | 3 | 0 / 0 / 1 | 1 | -100% | 86% | 96% | 35% | 70% | 87% | 0% | 0.00% | 0.21 / 1.05 | 93% | 0.803 | 7% |
+| P+: real-transition term only | 0 | 0 / 0 / 1 | 1 | -100% | 67% | 94% | 39% | 62% | 70% | 0% | 0.00% | 0.08 / 1.18 | 84% | 0.348 | 10% |
+| P+: real-transition term only | 3 | 0 / 0 / 1 | 1 | -100% | 63% | 87% | 41% | 66% | 44% | 0% | 0.00% | 0.10 / 1.12 | 89% | 0.259 | 11% |
+| N-: random-pair term only | 0 | 0 / 0 / 1 | 1 | -100% | 85% | 97% | 35% | 66% | 88% | 0% | 0.00% | 8.12 / 1.04 | 93% | 21.5 | 8% |
+| N-: random-pair term only | 3 | 0 / 0 / 2 | 2 | -100% | 84% | 97% | 35% | 64% | 85% | 0% | 0.00% | 10.63 / 1.07 | 85% | 20 | 9% |
+| R01: R at λ = 0.1 (reference) | 0 | 0 / 0 / 1 | 1 | -100% | 64% | 98% | 36% | 59% | 88% | 0% | 0.00% | 0.97 / 1.03 | 87% | 4.16 | 8% |
+| R01: R at λ = 0.1 (reference) | 3 | 0 / 0 / 1 | 1 | -100% | 50% | 98% | 37% | 64% | 88% | 0% | 0.00% | 0.89 / 1.03 | 78% | 2.36 | 9% |
+
+**Verdicts (pre-registered rule).**
+
+- Gate: B separates in both seeds: True (s0: edges 1 vs 5,794, behind wall 84% vs 0%; s3: edges 1 vs 5,604, behind wall 86% vs 0%)
+- Secondary: B within 15 points of R (λ = 1) behind the wall: True (s0 84% vs 77%, s3 86% vs 68%)
+- P+: real-transition term only: **partial** (s0: edges 1 (0% of control), behind wall 67% (B 84%); s3: edges 1 (0% of control), behind wall 63% (B 86%))
+- N-: random-pair term only: **carries the effect (mechanism evidence, twin metrics down in both seeds: True)** (s0: edges 1 (0% of control), behind wall 85% (B 84%); s3: edges 2 (0% of control), behind wall 84% (B 86%))
+- R01 (reference, not in the verdict): separates per seed: s0 True, s3 True; B within 15 points of R01 behind the wall: True; B edges <= 2x R01's: True
+
+**Predictions.**
+
+- E1 (P+ no effect): False
+- E2 (N- partial or carries, and a larger CEM cost than P+ in both seeds): False (verdict part: True; CEM part: False; CEM 30: s0 N- 93% vs P+ 84%, s3 N- 85% vs P+ 89%)
+- E3 (B passes the gate): True
+- E4 (R01 separates in >= 1 seed, CEM 30 >= R's + 5 points in both): True (CEM 30: s0 87% vs R 81%, s3 78% vs R 65%)
+
+| Model | CEM default start, 1 / 2 / 4 / 8 / 30 iterations | CEM inverse start, 1 / 2 / 4 / 8 / 30 | Inverse only (same room) | Spearman: latent vs true distance | Relative 1-step / 5-step rollout error |
+|---|---|---|---|---|---|
+| Control (SMWM) | 64 / 80 / 90 / 94 / 94 | 96 / 96 / 96 / 94 / 95 | 94% | 0.84 | 0.25 / 0.25 |
+| R: λ = 1 | 32 / 54 / 68 / 68 / 73 | 93 / 90 / 88 / 83 / 86 | 91% | 0.96 | 0.25 / 0.34 |
+| B: both terms | 51 / 70 / 81 / 86 / 88 | 97 / 96 / 92 / 94 / 91 | 92% | 0.94 | 0.23 / 0.27 |
+| P+: real-transition term only | 70 / 84 / 88 / 94 / 86 | 93 / 94 / 92 / 92 / 93 | 69% | 0.92 | 0.22 / 0.25 |
+| N-: random-pair term only | 67 / 79 / 88 / 93 / 89 | 98 / 98 / 97 / 98 / 96 | 94% | 0.89 | 0.29 / 0.32 |
+| R01: R at λ = 0.1 (reference) | 47 / 60 / 76 / 82 / 82 | 97 / 94 / 94 / 93 / 92 | 95% | 0.92 | 0.26 / 0.33 |
