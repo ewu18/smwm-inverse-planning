@@ -711,11 +711,54 @@ Egocentric car (secondary):
 
 **Caveats.**
 - R trains on the very check that builds the graph, so a near-zero wall-crossing count is partly by construction. The behind-the-wall success in the environment is the independent test, and it is large; but the edge count alone should not be read as evidence that the latent "understands" the rooms.
-- The pre-registered loss form collapsed; the form used lets gradients through the positive term too. Whether the negative half, the positive half, or both produce the effect is untested (an ablation with only the positive half would settle it).
+- The pre-registered loss form collapsed; the form used lets gradients through the positive term too. Whether the negative half, the positive half, or both produce the effect is untested (experiment 10 tried: each half alone collapses the latent, so the question stays open).
 - λ_R = 1 was the larger of two values, chosen by a loss-only rule; λ_R = 0.1 passed too and was not evaluated downstream, so the trade-off between graph quality and CEM is not mapped.
 - One toy world with copied rooms; 5 allocentric and 3 egocentric training seeds. Random negatives work here because almost every random pair is far apart; in larger or more cluttered environments more random pairs would be truly reachable (2.2% here).
 
-**Next.** (a) The ablation in the second caveat. (b) Use the R latent for graph planning and keep a separately trained or unchanged forward model for CEM, or tune λ_R for the trade-off. (c) Test whether the effect survives in environments where rooms are not copies and random pairs are less often far apart.
+**Next.** (a) The ablation in the second caveat (experiment 10: each half alone collapses, so it is inconclusive). (b) Use the R latent for graph planning and keep a separately trained or unchanged forward model for CEM, or tune λ_R for the trade-off. (c) Test whether the effect survives in environments where rooms are not copies and random pairs are less often far apart.
+
+## Experiment: which half of the check-negative term does the work?
+
+**Question.** The R term of experiment 9, λ · mean relu(log κ + log mean e_pos − log e_neg), sends gradients through both halves: it pulls the check error on real transitions (e_pos) down and pushes it on random pairs (e_neg) up. Which half separates the rooms?
+
+**Arms** (pre-registration in `results/exp10_prereg.md`; allocentric car, the two aliased training seeds 0 and 3, λ = 1, κ = 10, otherwise as R):
+- **P, real-transition half only** (`--neg_detach_neg 1`): the same term with the gradient stopped through e_neg, so when the term is active is still decided by the random pairs; only the push on them is removed.
+- **N, random-pair half only** (`--neg_detach_pos 1`): the originally pre-registered form, which had collapsed in a 4-epoch smoke test, now run for 20 epochs.
+
+**Rule fixed in advance.** *Collapsed*: epoch-20 inverse training loss ≥ 0.25 (chance is about 0.33); collapsed models are reported by their losses only. Otherwise: *reproduces R* (both seeds ≤ 50% of the control's wall-crossing edges and behind-the-wall success within 15 points of R), *no effect* (both seeds > 50%), else *partial*. Predictions: (A1) P has no effect; (A2) N collapses in both seeds; (A3) P keeps CEM within 5 points of the control.
+
+**Results** (`table_exp10.py`; latent spread from 2,000 states, `results/exp10_latent_spread.txt`):
+
+| Arm | Seed | Epoch 1: fwd / inv / R-term | Epoch 5: fwd / inv / R-term | Epoch 20: fwd / inv / R-term | Collapsed (inv >= 0.25 at epoch 20) |
+|---|---|---|---|---|---|
+| Control (SMWM) | 0 | 0.004478 / 0.2139 / – | 0.002747 / 0.0243 / – | 0.001298 / 0.0089 / – | no |
+| Control (SMWM) | 3 | 0.003895 / 0.1857 / – | 0.001940 / 0.0221 / – | 0.000939 / 0.0089 / – | no |
+| R: both halves | 0 | 0.000933 / 0.2522 / 1.286 | 0.000186 / 0.0181 / 0.087 | 0.000357 / 0.0109 / 0.045 | no |
+| R: both halves | 3 | 0.000649 / 0.2656 / 1.310 | 0.000181 / 0.0190 / 0.091 | 0.000339 / 0.0116 / 0.046 | no |
+| P: real-transition half only | 0 | 0.000047 / 0.3347 / 2.307 | 0.000001 / 0.3346 / 2.304 | 0.000000 / 0.3346 / 2.303 | yes |
+| P: real-transition half only | 3 | 0.000036 / 0.3345 / 2.306 | 0.000001 / 0.3346 / 2.304 | 0.000000 / 0.3346 / 2.303 | yes |
+| N: random-pair half only | 0 | 0.764687 / 0.3357 / 2.303 | 0.044738 / 0.3347 / 2.303 | 0.017844 / 0.3346 / 2.303 | yes |
+| N: random-pair half only | 3 | 0.788972 / 0.3352 / 2.303 | 0.048289 / 0.3346 / 2.303 | 0.021334 / 0.3345 / 2.303 | yes |
+
+| Model | Total latent variance | Mean pairwise latent distance | Latent entries with abs > 0.99 |
+|---|---|---|---|
+| `car_allo_s0` | 2.97 | 2.28 | 0.00 |
+| `car_allo_s3` | 1.93 | 1.85 | 0.00 |
+| `car_allo_rn1_s0` | 0.862 | 1.22 | 0.00 |
+| `car_allo_rn1_s3` | 0.888 | 1.23 | 0.00 |
+| `car_allo_rnP_s0` | 3.49e-09 | 3.07e-05 | 0.00 |
+| `car_allo_rnP_s3` | 4.28e-09 | 3.8e-05 | 0.00 |
+| `car_allo_rnN_s0` | 0 | 0 | 1.00 |
+| `car_allo_rnN_s3` | 0 | 0 | 1.00 |
+
+**Verdicts (pre-registered rule).** P and N are both **collapsed** in both seeds, so neither was evaluated for planning.
+
+**Findings.**
+1. **A2 holds; A1 fails in a way the rule did not anticipate:** P does not train to a working model with no effect; it collapses from the first epoch. A3 cannot be tested.
+2. **The two halves collapse in opposite ways.** P maps every image to the same point (latent variance about 4·10⁻⁹): with nothing pushing random pairs apart, the cheapest way to make the real-transition check error small is to make every latent equal, and the log in the term makes its gradient grow as that error shrinks, overpowering the inverse loss (whose weight is 10); this is an explanation consistent with the losses, not tested separately. N drives every latent entry to the tanh limit of ±1 (variance 0), so all latents are again identical. In both, the inverse loss stays at chance for all 20 epochs.
+3. **Only the combination trains.** In R the two halves balance: pulling real transitions together is safe only while random pairs are pushed apart, and vice versa. So the ablation cannot say which half separates the rooms; it shows that neither half can be removed from this form of the term at λ = 1.
+
+**Caveats.** Two seeds, one λ. A non-logarithmic version of the real-transition half (for example plain MSE on the check error), or a smaller λ, might not collapse and would allow a cleaner ablation; that was not part of this design.
 
 ## Limitations
 
@@ -839,6 +882,13 @@ for s in 0 1 2; do SMWM_ENV=env_car python make_whiten.py car_s$s.pt 0.1 car_s${
 python diag_cemcost.py ...   # exploratory, on the control and R models of both worlds
 python table_exp9.py && python fig_exp9.py
 
+# experiment 10: ablation of the two halves of the check-negative term (pre-registration: results/exp10_prereg.md)
+for s in 0 3; do
+  SMWM_ENV=env_car_allo python train.py --seed $s --lam_neg 1 --neg_detach_neg 1 --out car_allo_rnP_s$s.pt --snap 5,10,15
+  SMWM_ENV=env_car_allo python train.py --seed $s --lam_neg 1 --neg_detach_pos 1 --out car_allo_rnN_s$s.pt --snap 5,10,15
+done
+python table_exp10.py
+
 # animations
 python anim.py dot; python anim.py car
 ```
@@ -850,7 +900,7 @@ Trained checkpoints are included in `checkpoints/` (about 1.7 MB each), and all 
 | File | Purpose |
 |---|---|
 | `env.py`, `env_car.py` | Two-room dot world and car world (rendering, dynamics, task helpers) |
-| `train.py` | Official SMWM loss on these worlds; optional snapshots (`--snap`), trajectory data (`--traj`), multi-step inverse term (`--lam_ms`), switching it off after an epoch (`--ms_until`), and the check-negative term of experiment 9 (`--lam_neg`) |
+| `train.py` | Official SMWM loss on these worlds; optional snapshots (`--snap`), trajectory data (`--traj`), multi-step inverse term (`--lam_ms`), switching it off after an epoch (`--ms_until`), and the check-negative term of experiments 9 and 10 (`--lam_neg`, `--neg_detach_pos`, `--neg_detach_neg`) |
 | `plan_eval.py` | Planners and RQ1–RQ3 evaluation |
 | `count_units.py` | Compute accounting in the unit above |
 | `horizon_sweep.py`, `horizon_sweep2.py`, `diag_search_vs_model.py` | CEM horizon sweeps and the search-vs-model diagnostic |
@@ -877,6 +927,7 @@ Trained checkpoints are included in `checkpoints/` (about 1.7 MB each), and all 
 | `diag_negpairs.py` | How many random negative pairs are truly one-step reachable |
 | `diag_cemcost.py` | Exploratory: latent-distance ordering and multi-step rollout error (why CEM gets worse with R) |
 | `table_exp9.py`, `fig_exp9.py` | Tables, pre-registered verdicts and figure for experiment 9 |
+| `table_exp10.py` | Training-loss table and pre-registered verdicts for experiment 10 |
 | `diagnose.py` | Latent probe, PCA and roadmap connectivity |
 | `figs.py`, `fig_rq1_units.py`, `fig_arch.py`, `fig_env.py`, `fig_latent.py`, `anim.py` | Figures and animations |
 | `third_party/smwm_toy/` | Model definitions and schematic from the official SMWM repository (MIT) |

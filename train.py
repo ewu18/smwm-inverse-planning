@@ -47,6 +47,8 @@ ap.add_argument("--lam_neg", type=float, default=0.0, help="weight of the check-
 ap.add_argument("--kappa", type=float, default=10.0, help="required ratio e_neg / mean e_pos for the check-negative loss")
 ap.add_argument("--neg_detach_pos", type=int, default=0,
                 help="1 = stop the gradient through mean e_pos (the pre-registered form; it collapses, see README)")
+ap.add_argument("--neg_detach_neg", type=int, default=0,
+                help="1 = stop the gradient through e_neg (experiment 10, arm P: only the real-transition half acts)")
 args = ap.parse_args()
 snaps = {int(e) for e in args.snap.split(",") if e}
 
@@ -142,7 +144,8 @@ for ep in range(1, args.epochs + 1):
             e_pos = (fwd(z1, inv(z1, z2).clamp(-1, 1)) - z2).pow(2).sum(1)
             e_neg = (fwd(z1, inv(z1, zn).clamp(-1, 1)) - zn).pow(2).sum(1)
             ep_mean = e_pos.mean().detach() if args.neg_detach_pos else e_pos.mean()
-            ln = F.relu(np.log(args.kappa) + torch.log(ep_mean + 1e-12) - torch.log(e_neg + 1e-12)).mean()
+            en = e_neg.detach() if args.neg_detach_neg else e_neg
+            ln = F.relu(np.log(args.kappa) + torch.log(ep_mean + 1e-12) - torch.log(en + 1e-12)).mean()
             loss = loss + args.lam_neg * ln
             tn += ln.item()
         opt.zero_grad(set_to_none=True)
@@ -154,7 +157,8 @@ for ep in range(1, args.epochs + 1):
     ckpt = {"encoder": enc.state_dict(), "forward": fwd.state_dict(), "inverse": inv.state_dict(),
             "epoch": ep, "seed": args.seed}
     if args.lam_neg > 0:
-        ckpt.update(lam_neg=args.lam_neg, kappa=args.kappa)
+        ckpt.update(lam_neg=args.lam_neg, kappa=args.kappa, neg_detach_pos=args.neg_detach_pos,
+                    neg_detach_neg=args.neg_detach_neg)
     torch.save(ckpt, os.path.join(HERE, "checkpoints", args.out))
     if ep in snaps:  # intermediate copy, e.g. car_s1.pt -> car_s1_ep5.pt
         torch.save(ckpt, os.path.join(HERE, "checkpoints", args.out.replace(".pt", f"_ep{ep}.pt")))

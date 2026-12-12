@@ -1,0 +1,9 @@
+model | total latent variance | mean pairwise distance | fraction of |z| entries above 0.99 (tanh saturation)
+car_allo_s0 | 2.97 | 2.28 | 0.00
+car_allo_s3 | 1.93 | 1.85 | 0.00
+car_allo_rn1_s0 | 0.862 | 1.22 | 0.00
+car_allo_rn1_s3 | 0.888 | 1.23 | 0.00
+car_allo_rnP_s0 | 3.49e-09 | 3.07e-05 | 0.00
+car_allo_rnP_s3 | 4.28e-09 | 3.8e-05 | 0.00
+car_allo_rnN_s0 | 0 | 0 | 1.00
+car_allo_rnN_s3 | 0 | 0 | 1.00

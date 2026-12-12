@@ -1,0 +1,13 @@
+| Arm | Seed | Epoch 1: fwd / inv / R-term | Epoch 5: fwd / inv / R-term | Epoch 20: fwd / inv / R-term | Collapsed (inv >= 0.25 at epoch 20) |
+|---|---|---|---|---|---|
+| Control (SMWM) | 0 | 0.004478 / 0.2139 / – | 0.002747 / 0.0243 / – | 0.001298 / 0.0089 / – | no |
+| Control (SMWM) | 3 | 0.003895 / 0.1857 / – | 0.001940 / 0.0221 / – | 0.000939 / 0.0089 / – | no |
+| R: both halves | 0 | 0.000933 / 0.2522 / 1.286 | 0.000186 / 0.0181 / 0.087 | 0.000357 / 0.0109 / 0.045 | no |
+| R: both halves | 3 | 0.000649 / 0.2656 / 1.310 | 0.000181 / 0.0190 / 0.091 | 0.000339 / 0.0116 / 0.046 | no |
+| P: real-transition half only | 0 | 0.000047 / 0.3347 / 2.307 | 0.000001 / 0.3346 / 2.304 | 0.000000 / 0.3346 / 2.303 | yes |
+| P: real-transition half only | 3 | 0.000036 / 0.3345 / 2.306 | 0.000001 / 0.3346 / 2.304 | 0.000000 / 0.3346 / 2.303 | yes |
+| N: random-pair half only | 0 | 0.764687 / 0.3357 / 2.303 | 0.044738 / 0.3347 / 2.303 | 0.017844 / 0.3346 / 2.303 | yes |
+| N: random-pair half only | 3 | 0.788972 / 0.3352 / 2.303 | 0.048289 / 0.3346 / 2.303 | 0.021334 / 0.3345 / 2.303 | yes |
+
+- P: real-transition half only: **collapsed** in both seeds (not evaluated for planning)
+- N: random-pair half only: **collapsed** in both seeds (not evaluated for planning)
