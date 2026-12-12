@@ -1,0 +1,7 @@
+train transitions 50000 (traj K=0), blocked fraction 0.181
+epoch 1/5 fwd 0.003876 inv 0.21183 (60s)
+epoch 2/5 fwd 0.001977 inv 0.04491 (118s)
+epoch 3/5 fwd 0.001718 inv 0.03541 (177s)
+epoch 4/5 fwd 0.001973 inv 0.02534 (237s)
+epoch 5/5 fwd 0.001901 inv 0.01892 (298s)
+done

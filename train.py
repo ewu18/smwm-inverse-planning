@@ -15,6 +15,8 @@ Optional (not in the official recipe):
               L * mean relu(log kappa + log sg(mean e_pos) - log e_neg), where
               e = ||g(z, clamp(h(z, z'))) - z'||^2 is the planner's forward check (squared), e_pos on the
               batch's real transitions and e_neg on random pairs (z_i, z'_j), j != i (cyclic shift of z').
+  --lam_pos L  add L * mean e_pos with the same e as above, as a plain (not logarithmic) term
+              (experiment 11: a non-collapsing form of the real-transition half; i.i.d. data only).
 """
 import argparse
 import os
@@ -47,6 +49,8 @@ ap.add_argument("--lam_neg", type=float, default=0.0, help="weight of the check-
 ap.add_argument("--kappa", type=float, default=10.0, help="required ratio e_neg / mean e_pos for the check-negative loss")
 ap.add_argument("--neg_detach_pos", type=int, default=0,
                 help="1 = stop the gradient through mean e_pos (the pre-registered form; it collapses, see README)")
+ap.add_argument("--lam_pos", type=float, default=0.0,
+                help="weight of the plain real-transition check error mean e_pos (experiment 11)")
 ap.add_argument("--neg_detach_neg", type=int, default=0,
                 help="1 = stop the gradient through e_neg (experiment 10, arm P: only the real-transition half acts)")
 args = ap.parse_args()
@@ -58,6 +62,7 @@ rng = np.random.default_rng(1000 + args.seed)
 K = args.traj
 assert args.lam_ms == 0 or K >= 2, "--lam_ms needs --traj >= 2"
 assert args.lam_neg == 0 or K == 0, "--lam_neg is implemented for i.i.d. data only"
+assert args.lam_pos == 0 or K == 0, "--lam_pos is implemented for i.i.d. data only"
 rng_neg = np.random.default_rng(3000 + args.seed)  # separate stream: batch order matches --lam_neg 0
 if K == 0:
     P, A, Q = env.sample_transitions(args.ntrain, rng)
@@ -124,7 +129,7 @@ for ep in range(1, args.epochs + 1):
             torch.save(ckpt, os.path.join(HERE, "checkpoints", args.out.replace(".pt", f"_ep{ep}.pt")))
         continue
     perm = rng.permutation(args.ntrain)
-    tf = ti = tn = 0.0
+    tf = ti = tn = tp = 0.0
     nb = 0
     for i in range(0, args.ntrain - bs + 1, bs):
         idx = perm[i:i + bs]
@@ -148,14 +153,23 @@ for ep in range(1, args.epochs + 1):
             ln = F.relu(np.log(args.kappa) + torch.log(ep_mean + 1e-12) - torch.log(en + 1e-12)).mean()
             loss = loss + args.lam_neg * ln
             tn += ln.item()
+        if args.lam_pos > 0:
+            # Plain real-transition check error (experiment 11); no log, so its gradient does not grow as it shrinks.
+            e_pos2 = (fwd(z1, inv(z1, z2).clamp(-1, 1)) - z2).pow(2).sum(1)
+            lp = e_pos2.mean()
+            loss = loss + args.lam_pos * lp
+            tp += lp.item()
         opt.zero_grad(set_to_none=True)
         loss.backward()
         opt.step()
         tf += lf.item(); ti += li.item(); nb += 1
     neg = f" neg {tn/nb:.5f}" if args.lam_neg > 0 else ""
+    neg += f" pos {tp/nb:.6f}" if args.lam_pos > 0 else ""
     print(f"epoch {ep}/{args.epochs} fwd {tf/nb:.6f} inv {ti/nb:.5f}{neg} ({time.time()-t0:.0f}s)", flush=True)
     ckpt = {"encoder": enc.state_dict(), "forward": fwd.state_dict(), "inverse": inv.state_dict(),
             "epoch": ep, "seed": args.seed}
+    if args.lam_pos > 0:
+        ckpt["lam_pos"] = args.lam_pos
     if args.lam_neg > 0:
         ckpt.update(lam_neg=args.lam_neg, kappa=args.kappa, neg_detach_pos=args.neg_detach_pos,
                     neg_detach_neg=args.neg_detach_neg)
