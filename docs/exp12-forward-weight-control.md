@@ -1,6 +1,6 @@
 # Experiment 12: Is the real-transition term just a heavier forward loss?
 
-[← Experiment 11](exp11-check-negative-ablation-nonlog.md) · [Index](../README.md#experiments)
+[← Experiment 11](exp11-check-negative-ablation-nonlog.md) · [Index](../README.md#experiments) · [Experiment 13 →](exp13-forward-weight-sweep.md)
 
 **Question.** In experiment 11, the plain real-transition term alone (P+, 1 × mean ‖g(z, clamp(h(z, z′))) − z′‖²) removed the wall-crossing edges without any random pairs. Does it work only by making the forward model more accurate, or does it need the inverse model inside the term?
 
@@ -42,4 +42,4 @@
 
 ---
 
-[← Experiment 11](exp11-check-negative-ablation-nonlog.md) · [Index](../README.md#experiments)
+[← Experiment 11](exp11-check-negative-ablation-nonlog.md) · [Index](../README.md#experiments) · [Experiment 13 →](exp13-forward-weight-sweep.md)

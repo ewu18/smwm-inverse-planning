@@ -1,0 +1,18 @@
+2026-12-13 16:01:52 queue start
+2026-12-13 16:01:52 train car_allo_w4_s0 start
+2026-12-13 16:25:26 train car_allo_w4_s0 end
+2026-12-13 16:25:26 train car_allo_w4_s3 start
+2026-12-13 16:44:34 train car_allo_w4_s3 end
+2026-12-13 16:44:34 train car_allo_w16_s0 start
+2026-12-13 17:06:16 train car_allo_w16_s0 end
+2026-12-13 17:06:16 train car_allo_w16_s3 start
+2026-12-13 17:28:01 train car_allo_w16_s3 end
+2026-12-13 17:28:06 eval car_allo_w4_s0 start
+2026-12-13 17:42:22 eval car_allo_w4_s0 end
+2026-12-13 17:42:24 eval car_allo_w4_s3 start
+2026-12-13 17:56:30 eval car_allo_w4_s3 end
+2026-12-13 17:56:32 eval car_allo_w16_s0 start
+2026-12-13 18:08:48 eval car_allo_w16_s0 end
+2026-12-13 18:08:50 eval car_allo_w16_s3 start
+2026-12-13 18:20:12 eval car_allo_w16_s3 end
+2026-12-13 18:20:12 ALL_DONE

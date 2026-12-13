@@ -1,0 +1,25 @@
+| w | Seed | Wall-crossing edges | Share of control | Behind wall | Separates | Same room | Inverse only (same room) | Twin closer than 4 px | Exact-twin acceptance | Fwd / inv loss vs control | CEM 30 iterations | Latent variance |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 0 | 5,794 | 100.0% | 0% | no | 95% | 92% | 55% | 0.84% | – | 95% | 2.93 |
+| 1 | 3 | 5,604 | 100.0% | 0% | no | 96% | 95% | 43% | 0.96% | – | 94% | 1.93 |
+| 4 | 0 | 4,727 | 81.6% | 0% | no | 92% | 90% | 39% | 0.49% | 0.41 / 1.03 | 90% | 1.17 |
+| 4 | 3 | 1,993 | 35.6% | 0% | no | 94% | 89% | 17% | 0.07% | 0.47 / 1.00 | 84% | 0.97 |
+| 16 | 0 | 3,206 | 55.3% | 0% | no | 94% | 89% | 24% | 0.18% | 0.15 / 1.09 | 98% | 0.477 |
+| 16 | 3 | 1,302 | 23.2% | 0% | no | 97% | 92% | 6% | 0.02% | 0.19 / 1.03 | 92% | 0.443 |
+| 65 | 0 | 1 | 0.0% | 60% | yes | 86% | 72% | 0% | 0.00% | 0.06 / 1.22 | 92% | 0.234 |
+| 65 | 3 | 3 | 0.1% | 50% | yes | 85% | 53% | 0% | 0.00% | 0.07 / 1.12 | 93% | 0.201 |
+
+**Verdicts (pre-registered rule).**
+
+- Collapsed: none
+- Q1, onset (smallest w separating in both seeds): 65
+- Q2, shape: mixed (edge share of control, w = 4 / 16 / 65: s0 81.6% / 55.3% / 0.0%; s3 35.6% / 23.2% / 0.1%)
+- Non-monotone edge counts (> 20% of control): none
+- Q3, inverse cost (smallest w with inverse only >= 10 points below control in both seeds): 65 (s0 92% / 90% / 89% / 72%; s3 95% / 89% / 92% / 53%, w = 1 / 4 / 16 / 65)
+
+**Predictions.**
+
+- P1 (w = 4 separates in neither seed): True
+- P2 (onset at w = 16): False
+- P3 (graded): False
+- P4 (inverse cost starts at w = 16): False

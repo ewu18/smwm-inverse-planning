@@ -1,0 +1,5 @@
+model | total var | mean pair dist | sat>0.99 | mean e_pos | median e_neg/mean e_pos | frac e_neg < kappa*mean e_pos
+car_allo_w4_s0.pt | 1.17 | 1.45 | 0.00 | 0.0311 | 34.7 | 0.168
+car_allo_w4_s3.pt | 0.97 | 1.32 | 0.00 | 0.0257 | 37.8 | 0.165
+car_allo_w16_s0.pt | 0.477 | 0.922 | 0.00 | 0.0131 | 31.5 | 0.170
+car_allo_w16_s3.pt | 0.443 | 0.888 | 0.00 | 0.0102 | 39.4 | 0.151

@@ -138,6 +138,14 @@ for s in 0 3; do SMWM_ENV=env_car_allo python train.py --seed $s --lam_fwd_sum 1
 # then, per model: diag_spread.py (>> results/exp12_latent_spread.txt) and the experiment-11 evaluation
 python table_exp12.py > results/table_exp12.txt
 
+# experiment 13: forward-weight sweep, effective w = 1 + 64 * lam_fwd_sum (pre-registration and smoke tests: results/exp13_prereg.md, results/smoke13_*.log)
+for s in 0 3; do
+  SMWM_ENV=env_car_allo python train.py --seed $s --lam_fwd_sum 0.046875 --out car_allo_w4_s$s.pt --snap 5,10,15
+  SMWM_ENV=env_car_allo python train.py --seed $s --lam_fwd_sum 0.234375 --out car_allo_w16_s$s.pt --snap 5,10,15
+done
+# then, per model: diag_spread.py (>> results/exp13_latent_spread.txt) and the experiment-11 evaluation
+python table_exp13.py > results/table_exp13.txt
+
 # animations
 python anim.py dot; python anim.py car
 ```

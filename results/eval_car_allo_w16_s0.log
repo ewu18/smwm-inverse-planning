@@ -1,0 +1,21 @@
+calibration {'d_max': 0.682535707950592, 'tau': 0.17386165261268616}
+rq3 {'near (reachable)': {'exec_err_mean': 13.458, 'reached': 0.863, 'flagged': 0.045, 'cos_mean': 0.997}, 'far (same room)': {'exec_err_mean': 111.106, 'reached': 0.0, 'flagged': 1.0, 'cos_mean': 0.967}, 'behind wall': {'exec_err_mean': 100.14, 'reached': 0.0, 'flagged': 1.0, 'cos_mean': -0.835}} auc 0.969 {'candidates': 979062, 'cross_wall_candidates': 427454, 'cross_wall_kept': 12908, 'valid_kept_frac': 0.9346298476848862, 'invalid_kept_frac': 0.09388654767590149, 'n_invalid': 952735} (6s)
+rq2 same  cem           success 0.98 calls/step 10235 (9s)
+rq2 same  inv_greedy    success 0.89 calls/step 1 (1s)
+rq2 same  roadmap_nochk success 0.88 calls/step 1 (101s)
+rq2 same  roadmap       success 0.94 calls/step 1150 (5s)
+rq2 cross cem           success 0.00 calls/step 9000 (45s)
+rq2 cross inv_greedy    success 0.00 calls/step 1 (4s)
+rq2 cross roadmap_nochk success 0.00 calls/step 1 (113s)
+rq2 cross roadmap       success 0.00 calls/step 933 (15s)
+rq1 cem      iters  1 success 0.75 calls/step 333 (1s)
+rq1 cem      iters  2 success 0.86 calls/step 687 (1s)
+rq1 cem      iters  4 success 0.98 calls/step 1367 (2s)
+rq1 cem      iters  8 success 0.98 calls/step 2727 (2s)
+rq1 cem      iters 30 success 0.98 calls/step 10119 (8s)
+rq1 cem_inv  iters  1 success 0.96 calls/step 461 (1s)
+rq1 cem_inv  iters  2 success 0.98 calls/step 832 (1s)
+rq1 cem_inv  iters  4 success 0.98 calls/step 1595 (1s)
+rq1 cem_inv  iters  8 success 0.99 calls/step 3137 (2s)
+done
+car_allo_w16_s0.pt cem_inv/30 0.97
