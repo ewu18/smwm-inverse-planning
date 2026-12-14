@@ -830,5 +830,37 @@
   "twin_closer_than_4px": 0.0635,
   "d_twin_median": 0.34663279354572296,
   "d_4px_median": 0.2047361135482788
+ },
+ "car_allo_m003_s0.pt": {
+  "room_probe_acc": 1.0,
+  "n_queries": 2000,
+  "rho_median": 1.5941679245589833,
+  "twin_closer_than_4px": 0.003,
+  "d_twin_median": 0.5138985514640808,
+  "d_4px_median": 0.31758809089660645
+ },
+ "car_allo_m003_s3.pt": {
+  "room_probe_acc": 1.0,
+  "n_queries": 2000,
+  "rho_median": 1.954413818037063,
+  "twin_closer_than_4px": 0.001,
+  "d_twin_median": 0.5560313165187836,
+  "d_4px_median": 0.28167957067489624
+ },
+ "car_allo_m001_s0.pt": {
+  "room_probe_acc": 1.0,
+  "n_queries": 2000,
+  "rho_median": 1.3121377237534724,
+  "twin_closer_than_4px": 0.117,
+  "d_twin_median": 0.3555669039487839,
+  "d_4px_median": 0.26945020258426666
+ },
+ "car_allo_m001_s3.pt": {
+  "room_probe_acc": 1.0,
+  "n_queries": 2000,
+  "rho_median": 1.6704788079094666,
+  "twin_closer_than_4px": 0.0225,
+  "d_twin_median": 0.40388262271881104,
+  "d_4px_median": 0.24446453899145126
  }
 }

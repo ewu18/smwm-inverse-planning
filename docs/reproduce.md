@@ -146,6 +146,14 @@ done
 # then, per model: diag_spread.py (>> results/exp13_latent_spread.txt) and the experiment-11 evaluation
 python table_exp13.py > results/table_exp13.txt
 
+# experiment 14: w = 16 plus a light random-pair term (pre-registration and smoke tests: results/exp14_prereg.md, results/smoke14_*.log)
+for s in 0 3; do
+  SMWM_ENV=env_car_allo python train.py --seed $s --lam_fwd_sum 0.234375 --lam_neg 0.03 --neg_detach_pos 1 --out car_allo_m003_s$s.pt --snap 5,10,15
+  SMWM_ENV=env_car_allo python train.py --seed $s --lam_fwd_sum 0.234375 --lam_neg 0.01 --neg_detach_pos 1 --out car_allo_m001_s$s.pt --snap 5,10,15
+done
+# then, per model: diag_spread.py (>> results/exp14_latent_spread.txt); unless collapsed or degenerate, the experiment-11 evaluation
+python table_exp14.py > results/table_exp14.txt
+
 # animations
 python anim.py dot; python anim.py car
 ```

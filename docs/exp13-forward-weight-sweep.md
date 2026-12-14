@@ -1,6 +1,6 @@
 # Experiment 13: How much forward weight does it take?
 
-[← Experiment 12](exp12-forward-weight-control.md) · [Index](../README.md#experiments)
+[← Experiment 12](exp12-forward-weight-control.md) · [Index](../README.md#experiments) · [Experiment 14 →](exp14-forward-weight-plus-random-pairs.md)
 
 **Question.** Experiment 12 showed that raising SMWM's forward-loss weight from 1 to an effective 65 (inverse weight 10) keeps the rooms apart. Where does the effect start, is it graded or threshold-like, and where does the inverse model start to suffer?
 
@@ -43,4 +43,4 @@
 
 ---
 
-[← Experiment 12](exp12-forward-weight-control.md) · [Index](../README.md#experiments)
+[← Experiment 12](exp12-forward-weight-control.md) · [Index](../README.md#experiments) · [Experiment 14 →](exp14-forward-weight-plus-random-pairs.md)

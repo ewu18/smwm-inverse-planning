@@ -13,7 +13,7 @@ SMWM trains an encoder, a forward model `g(z, a)` and an inverse model `h(z, z')
 - [Findings so far](#findings-so-far)
 - [Idea](#idea) · [Research questions](#research-questions) · [Setup](#setup) · [Unit of compute](#unit-of-compute)
 - Baseline results: [dot world](#results-dot-world-mean-of-3-training-seeds) · [why CEM fails behind the wall](#why-cem-fails-behind-the-wall-dot-world-seed-0) · [car world](#results-car-world-3-training-seeds)
-- [Experiments 1–13](#experiments) (one page each in [`docs/`](docs/))
+- [Experiments 1–14](#experiments) (one page each in [`docs/`](docs/))
 - [Limitations](#limitations) · [Reproduce](docs/reproduce.md) · [Files](#files)
 
 ## Findings so far
@@ -28,6 +28,7 @@ Toy worlds and 3–5 training seeds per condition; each point links to the page 
 6. **A label-free training term that makes the forward check reject random state pairs fixes the graph, at a cost** ([9](docs/exp09-representation.md)). It removes almost all wall-crossing edges; behind-the-wall success of the label-free roadmap, without repair, rises from 7% to 79% (allocentric car, 5 seeds) and from 0% to 29% (egocentric car). CEM with 30 iterations loses 20–24 points. Whitening the latent metric has no clear effect.
 7. **Which part of that term does the work.** In its logarithmic form each half alone collapses the latent ([10](docs/exp10-check-negative-ablation.md)). In a form whose halves train alone, the random-pair half alone reproduces the full effect, and a plain real-transition term alone, with no random pairs, also removes the wall-crossing edges and gets most of the way (65% vs 85% behind the wall). Both together beat the original term on both counts in the two seeds tested: 85% vs 73% behind the wall, CEM 88% vs 73% (control 94%) ([11](docs/exp11-check-negative-ablation-nonlog.md)).
 8. **A heavier forward loss alone also keeps the rooms apart.** Raising SMWM's forward-loss weight from 1 to an effective 65 (inverse weight 10) removes the wall-crossing edges, reaches 55% behind the wall and costs CEM only 2 points; the plain real-transition term of experiment 11 works the same way, without needing the inverse model. The random-pair term still gives the better roadmap (85%) ([12](docs/exp12-forward-weight-control.md)). Smaller weights (4, 16) shrink the false edges and the twin closeness gradually but leave behind-the-wall success at 0%, because hundreds to thousands of false edges remain; among the weights tested, the separation and a 20–42 point loss of the inverse model as a local controller both appear only at 65 ([13](docs/exp13-forward-weight-sweep.md)).
+9. **Combining a moderate forward weight with a light random-pair term moves the trade-off but does not remove it.** At w = 16 with the random-pair term at a third of its experiment-11 weight, the false edges go and the inverse model and CEM stay at the unchanged model's level, but the roadmap reaches 62% and 75% behind the wall against 85% for the random-pair term with the plain real-transition term. A weaker random-pair term leaves 20–28 false edges per graph in one seed, and success falls to 0–3% ([14](docs/exp14-forward-weight-plus-random-pairs.md)).
 
 ## Idea
 
@@ -176,6 +177,7 @@ Each experiment has its own page in [`docs/`](docs/): question, rule fixed in ad
 | [11](docs/exp11-check-negative-ablation-nonlog.md) | The same question, in a form whose halves train alone | Random-pair half alone: full effect; plain real-transition half alone: partial (edges removed too); both together beat R behind the wall and on CEM (2 seeds) |
 | [12](docs/exp12-forward-weight-control.md) | Is the real-transition term just a heavier forward loss? | Yes, to first order: the same term with the true action removes the edges (55% behind the wall, CEM −2 points) |
 | [13](docs/exp13-forward-weight-sweep.md) | How much forward weight does it take? | Edges fall gradually with the weight, but success needs w = 65 (0% at 4 and 16); the inverse cost also starts at 65 |
+| [14](docs/exp14-forward-weight-plus-random-pairs.md) | Can w = 16 plus a light random-pair term keep both strengths? | No arm does: λ_N 0.03 keeps the inverse model and CEM but reaches 62% / 75% behind the wall (B: 85%); λ_N 0.01 leaves 73 false edges in one seed (1%) |
 
 ## Limitations
 
@@ -230,6 +232,7 @@ The commands for every result are in [`docs/reproduce.md`](docs/reproduce.md). T
 | `table_exp11.py` | Tables and pre-registered verdicts for experiment 11 |
 | `table_exp12.py` | Table and pre-registered verdict for experiment 12 |
 | `table_exp13.py` | Table and pre-registered verdicts for experiment 13 |
+| `table_exp14.py` | Table and pre-registered verdicts for experiment 14 |
 | `diagnose.py` | Latent probe, PCA and roadmap connectivity |
 | `figs.py`, `fig_rq1_units.py`, `fig_arch.py`, `fig_env.py`, `fig_latent.py`, `anim.py` | Figures and animations |
 | `docs/` | One page per experiment, and the commands to reproduce everything |
