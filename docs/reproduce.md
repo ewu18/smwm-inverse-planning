@@ -161,6 +161,14 @@ done
 python table_diag_inroom.py > results/table_diag_inroom.txt
 SMWM_ENV=env_car_allo python -c "import diag_inroom as d; [d.bottleneck(m, ds) for m, ds in [('car_allo_m003_s0.pt', 1), ('car_allo_p11_s0.pt', 1), ('car_allo_p11_s3.pt', 0), ('car_allo_f12_s3.pt', 0)]]" > results/diag_inroom_bottleneck.txt
 
+# experiment 16: error-weighted edge costs (pre-registration: results/exp16_prereg.md)
+M="b11_s0 b11_s3 n11_s0 n11_s3 p11_s0 p11_s3 f12_s0 f12_s3 m003_s0 m003_s3 m001_s0 m001_s3"
+for m in $M; do SMWM_ENV=env_car_allo python roadmap_guard.py --model car_allo_$m.pt --auroc 9; done        # design, held-out
+for m in $M; do SMWM_ENV=env_car_allo python roadmap_guard.py --model car_allo_$m.pt --dseeds 9 --betas 0,0.5,1,2,4,8,16; done
+for m in $M; do SMWM_ENV=env_car_allo python roadmap_guard.py --model car_allo_$m.pt --dseeds 0,1,2 --betas 4; done  # evaluation
+python table_exp16.py > results/table_exp16.txt
+SMWM_ENV=env_car_allo python -c "import diag_inroom as d; [d.bottleneck(m, ds, 4.0) for m, ds in [('car_allo_m003_s0.pt', 1), ('car_allo_p11_s0.pt', 1), ('car_allo_p11_s3.pt', 0), ('car_allo_f12_s3.pt', 0)]]" > results/exp16_bottleneck.txt
+
 # animations
 python anim.py dot; python anim.py car
 ```

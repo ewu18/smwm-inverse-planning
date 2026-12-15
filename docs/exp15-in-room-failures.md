@@ -1,6 +1,6 @@
 # Experiment 15: Where the in-room failures come from (diagnostic)
 
-[← Experiment 14](exp14-forward-weight-plus-random-pairs.md) · [Index](../README.md#experiments)
+[← Experiment 14](exp14-forward-weight-plus-random-pairs.md) · [Index](../README.md#experiments) · [Experiment 16 →](exp16-error-weighted-costs.md)
 
 **Question.** In experiments 11, 12 and 14, the models with a heavier forward loss (P+, w = 65, M003) lost behind-the-wall tasks to "invalid edges inside a room", not to wall-crossing edges, while B and N− did not. Are those edges pairs the forward check wrongly accepts (not one step apart), or pairs one step apart that the inverse model fails to steer between?
 
@@ -72,4 +72,4 @@ The single edge behind each concentrated failure (`diag_inroom.bottleneck`, post
 
 ---
 
-[← Experiment 14](exp14-forward-weight-plus-random-pairs.md) · [Index](../README.md#experiments)
+[← Experiment 14](exp14-forward-weight-plus-random-pairs.md) · [Index](../README.md#experiments) · [Experiment 16 →](exp16-error-weighted-costs.md)

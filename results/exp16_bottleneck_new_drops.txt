@@ -1,0 +1,21 @@
+car_allo_n11_s0.pt ds 1 beta 4 distinct position-invalid in-room edges on failed paths: 2
+   {"edge": [1838, 1313], "failed_paths": 1, "pos_i": [3, 47, 6], "pos_j": [2, 54, 5], "true_dist": 7.1, "inverse_miss_px": 3.0, "rooms": [-1, -1]}
+   {"edge": [975, 511], "failed_paths": 1, "pos_i": [2, 42, 6], "pos_j": [2, 38, 11], "true_dist": 4.0, "inverse_miss_px": 3.0, "rooms": [-1, -1]}
+car_allo_n11_s0.pt ds 1 beta 0 distinct position-invalid in-room edges on failed paths: 5
+   {"edge": [1882, 1883], "failed_paths": 4, "pos_i": [30, 16, 3], "pos_j": [29, 15, 3], "true_dist": 1.4, "inverse_miss_px": 2.8, "rooms": [0, 0]}
+   {"edge": [1883, 1884], "failed_paths": 4, "pos_i": [29, 15, 3], "pos_j": [34, 10, 14], "true_dist": 7.1, "inverse_miss_px": 2.8, "rooms": [0, 0]}
+   {"edge": [31, 996], "failed_paths": 2, "pos_i": [2, 44, 10], "pos_j": [2, 41, 10], "true_dist": 3.0, "inverse_miss_px": 3.0, "rooms": [-1, -1]}
+   {"edge": [1838, 1313], "failed_paths": 1, "pos_i": [3, 47, 6], "pos_j": [2, 54, 5], "true_dist": 7.1, "inverse_miss_px": 3.0, "rooms": [-1, -1]}
+   {"edge": [1320, 31], "failed_paths": 1, "pos_i": [2, 48, 8], "pos_j": [2, 44, 10], "true_dist": 4.0, "inverse_miss_px": 4.0, "rooms": [-1, -1]}
+car_allo_f12_s0.pt ds 2 beta 4 distinct position-invalid in-room edges on failed paths: 12
+   {"edge": [57, 782], "failed_paths": 3, "pos_i": [32, 17, 15], "pos_j": [37, 18, 2], "true_dist": 5.1, "inverse_miss_px": 5.1, "rooms": [0, 1]}
+   {"edge": [1532, 365], "failed_paths": 3, "pos_i": [44, 30, 6], "pos_j": [41, 41, 5], "true_dist": 11.4, "inverse_miss_px": 3.0, "rooms": [1, 1]}
+   {"edge": [204, 272], "failed_paths": 1, "pos_i": [61, 59, 14], "pos_j": [54, 54, 8], "true_dist": 8.6, "inverse_miss_px": 3.2, "rooms": [1, 1]}
+   {"edge": [1508, 272], "failed_paths": 1, "pos_i": [61, 59, 15], "pos_j": [54, 54, 8], "true_dist": 8.6, "inverse_miss_px": 3.2, "rooms": [1, 1]}
+   {"edge": [1989, 434], "failed_paths": 1, "pos_i": [15, 46, 13], "pos_j": [14, 36, 11], "true_dist": 10.0, "inverse_miss_px": 2.2, "rooms": [-1, -1]}
+car_allo_f12_s0.pt ds 2 beta 0 distinct position-invalid in-room edges on failed paths: 6
+   {"edge": [68, 69], "failed_paths": 6, "pos_i": [34, 14, 10], "pos_j": [26, 18, 7], "true_dist": 8.9, "inverse_miss_px": 4.1, "rooms": [0, -1]}
+   {"edge": [1765, 1766], "failed_paths": 4, "pos_i": [48, 15, 13], "pos_j": [40, 13, 9], "true_dist": 8.2, "inverse_miss_px": 2.2, "rooms": [1, 1]}
+   {"edge": [626, 627], "failed_paths": 4, "pos_i": [30, 16, 9], "pos_j": [23, 22, 6], "true_dist": 9.2, "inverse_miss_px": 7.8, "rooms": [0, -1]}
+   {"edge": [719, 1879], "failed_paths": 1, "pos_i": [39, 37, 14], "pos_j": [42, 35, 13], "true_dist": 3.6, "inverse_miss_px": 2.2, "rooms": [1, 1]}
+   {"edge": [1989, 434], "failed_paths": 1, "pos_i": [15, 46, 13], "pos_j": [14, 36, 11], "true_dist": 10.0, "inverse_miss_px": 2.2, "rooms": [-1, -1]}
