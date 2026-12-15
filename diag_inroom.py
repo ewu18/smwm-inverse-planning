@@ -147,3 +147,48 @@ def main(model):
 if __name__ == "__main__":
     for m in sys.argv[1:]:
         main(m)
+
+
+def bottleneck(model, ds):
+    """Post hoc (exploratory): which position-invalid in-room edges lie on the failed planned paths of one graph,
+    how many distinct ones, where they are, and how far the inverse model's action misses."""
+    torch.set_num_threads(2)
+    wm = rt.WM2(os.path.join(HERE, "checkpoints", model))
+    cal = pe.calibrate(wm, np.random.default_rng(7))
+    tau = rt.calib_taus(wm)["q50"]
+    r_reach = rt.calib_reach(wm)
+    tasks = pe.make_tasks(np.random.default_rng(11), "cross", 100)
+    pos, tedges = rt.trajectory_nodes(2000, 100 + ds)
+    rm = rt.GRoadmap(wm, pos, tedges, cal, "check", link_mode="chk", tau=tau, policy="anchor", r_reach=r_reach)
+    eps = json.load(open(os.path.join(HERE, "results", f"roadmap_traj_{model[:-3]}.json")))["runs"][f"n2000/ds{ds}/T+chk/q50@a"]["cross_episodes"]
+    rooms, n, count = env.room(pos), len(rm.Z), {}
+    for ti, (s, gpos) in enumerate(tasks):
+        if eps[ti]["success"]:
+            continue
+        zg = wm.encode(gpos[None])
+        rm.goal_pos, rm.cur_pos = gpos, s
+        rm.start_task(zg[0])
+        z0 = wm.encode(s[None])
+        if len(rm.links(z0, zg)[0]):
+            continue
+        path = rm.plan_path(z0)
+        if path is None or len(path) < 2:
+            continue
+        a, b = np.array(path[:-1], int), np.array(path[1:], int)
+        ev = rm.edge_valid[np.searchsorted(rm.edge_keys, a * n + b)]
+        ir = ~ev & (rooms[a] * rooms[b] != -1)
+        if ir.any():
+            pc = poscls(wm, rm, pos, a[ir], b[ir])
+            for i, j, c in zip(a[ir], b[ir], pc):
+                if c != "Hd":
+                    count[(int(i), int(j))] = count.get((int(i), int(j)), 0) + 1
+    rows = []
+    for (i, j), k in sorted(count.items(), key=lambda x: -x[1])[:5]:
+        land = env.step(pos[[i]], (wm.h(rm.Z[[i]], rm.Z[[j]]).numpy() * env.MAXD))
+        rows.append(dict(edge=[i, j], failed_paths=k, pos_i=pos[i].tolist(), pos_j=pos[j].tolist(),
+                         true_dist=round(float(pe._pos_dist(pos[[i]], pos[[j]])[0]), 1),
+                         inverse_miss_px=round(float(pe._pos_dist(land, pos[[j]])[0]), 1),
+                         rooms=[int(rooms[i]), int(rooms[j])]))
+    print(model, "ds", ds, "distinct position-invalid in-room edges on failed paths:", len(count), flush=True)
+    for r in rows:
+        print("  ", json.dumps(r), flush=True)

@@ -1,6 +1,6 @@
 # Experiment 14: A moderate forward weight plus a light random-pair term
 
-[← Experiment 13](exp13-forward-weight-sweep.md) · [Index](../README.md#experiments)
+[← Experiment 13](exp13-forward-weight-sweep.md) · [Index](../README.md#experiments) · [Experiment 15 →](exp15-in-room-failures.md)
 
 **Question.** At an effective forward weight w = 16 the false wall-crossing edges and the close twins are halved with no cost to the inverse model or CEM, but behind-the-wall success stays at 0% (experiment 13). The random-pair term alone reaches 85% behind the wall but inflates the latent (experiment 11). Can a light random-pair term on top of w = 16 keep both strengths?
 
@@ -37,7 +37,7 @@
 
 **Findings.**
 1. **A light random-pair term on top of w = 16 removes the false edges without touching the inverse model or CEM.** M003 keeps one wall-crossing edge per model, inverse only within 1–3 points of the control and CEM at 97% and 93%, where B (experiment 11) dropped to 83% in seed 0. Its 5-step rollout error (0.23–0.25) equals the control's (0.25).
-2. **Its roadmap is weaker than the random-pair term's.** Behind the wall M003 reaches 62% and 75% against 84–86% for B and N−. The gap is not in wall-crossing edges: in seed 0 one roadmap-data seed fails on 43 in-room invalid edges (42% success, the other two 67% and 77%), and in seed 3 24–27 of 100 tasks find no path (10–15 for B). The same pattern of in-room false edges appeared for the plain real-transition term in experiment 11. With persistent edge deletion (V3p) M003 reaches 84% and 64%.
+2. **Its roadmap is weaker than the random-pair term's.** Behind the wall M003 reaches 62% and 75% against 84–86% for B and N−. The gap is not in wall-crossing edges: in seed 0 one roadmap-data seed loses 43 tasks (42% success, the other two 67% and 77%), and the planned paths of 32 of them share one doorway edge whose two nodes are one step apart but which the inverse action misses by 2.2 px ([experiment 15](exp15-in-room-failures.md); an earlier version of this page called these 43 in-room invalid edges), and in seed 3 24–27 of 100 tasks find no path (10–15 for B). The same pattern of in-room false edges appeared for the plain real-transition term in experiment 11. With persistent edge deletion (V3p) M003 reaches 84% and 64%.
 3. **A few dozen false edges still break the planner.** M001 seed 0 keeps 20–28 wall-crossing edges per graph out of thousands at the start, and 78–88 of 100 behind-the-wall tasks fail on one; success is 0–3%. This replicates experiment 4 with a different model.
 4. **So the trade-off moves but does not vanish.** B keeps the best roadmap (85%) and costs CEM 6 points on average; M003 keeps CEM at the control's level and loses about 16 points behind the wall. Which is better depends on whether the planner relies on the roadmap or on CEM.
 
@@ -50,4 +50,4 @@
 
 ---
 
-[← Experiment 13](exp13-forward-weight-sweep.md) · [Index](../README.md#experiments)
+[← Experiment 13](exp13-forward-weight-sweep.md) · [Index](../README.md#experiments) · [Experiment 15 →](exp15-in-room-failures.md)

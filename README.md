@@ -13,7 +13,7 @@ SMWM trains an encoder, a forward model `g(z, a)` and an inverse model `h(z, z')
 - [Findings so far](#findings-so-far)
 - [Idea](#idea) · [Research questions](#research-questions) · [Setup](#setup) · [Unit of compute](#unit-of-compute)
 - Baseline results: [dot world](#results-dot-world-mean-of-3-training-seeds) · [why CEM fails behind the wall](#why-cem-fails-behind-the-wall-dot-world-seed-0) · [car world](#results-car-world-3-training-seeds)
-- [Experiments 1–14](#experiments) (one page each in [`docs/`](docs/))
+- [Experiments 1–15](#experiments) (one page each in [`docs/`](docs/))
 - [Limitations](#limitations) · [Reproduce](docs/reproduce.md) · [Files](#files)
 
 ## Findings so far
@@ -29,6 +29,7 @@ Toy worlds and 3–5 training seeds per condition; each point links to the page 
 7. **Which part of that term does the work.** In its logarithmic form each half alone collapses the latent ([10](docs/exp10-check-negative-ablation.md)). In a form whose halves train alone, the random-pair half alone reproduces the full effect, and a plain real-transition term alone, with no random pairs, also removes the wall-crossing edges and gets most of the way (65% vs 85% behind the wall). Both together beat the original term on both counts in the two seeds tested: 85% vs 73% behind the wall, CEM 88% vs 73% (control 94%) ([11](docs/exp11-check-negative-ablation-nonlog.md)).
 8. **A heavier forward loss alone also keeps the rooms apart.** Raising SMWM's forward-loss weight from 1 to an effective 65 (inverse weight 10) removes the wall-crossing edges, reaches 55% behind the wall and costs CEM only 2 points; the plain real-transition term of experiment 11 works the same way, without needing the inverse model. The random-pair term still gives the better roadmap (85%) ([12](docs/exp12-forward-weight-control.md)). Smaller weights (4, 16) shrink the false edges and the twin closeness gradually but leave behind-the-wall success at 0%, because hundreds to thousands of false edges remain; among the weights tested, the separation and a 20–42 point loss of the inverse model as a local controller both appear only at 65 ([13](docs/exp13-forward-weight-sweep.md)).
 9. **Combining a moderate forward weight with a light random-pair term moves the trade-off but does not remove it.** At w = 16 with the random-pair term at a third of its experiment-11 weight, the false edges go and the inverse model and CEM stay at the unchanged model's level, but the roadmap reaches 62% and 75% behind the wall against 85% for the random-pair term with the plain real-transition term. A weaker random-pair term leaves 20–28 false edges per graph in one seed, and success falls to 0–3% ([14](docs/exp14-forward-weight-plus-random-pairs.md)).
+10. **The in-room failures of those models come from near misses, not from false edges.** The forward check almost never keeps pairs more than one step apart. Most "invalid" in-room edges differ from the next node only in heading, which does not affect the allocentric car's motion. The failures that concentrate in single graphs come from one doorway edge, one step long, that the inverse action misses by 2.2 px; every behind-the-wall path must use the door ([15](docs/exp15-in-room-failures.md)).
 
 ## Idea
 
@@ -178,6 +179,7 @@ Each experiment has its own page in [`docs/`](docs/): question, rule fixed in ad
 | [12](docs/exp12-forward-weight-control.md) | Is the real-transition term just a heavier forward loss? | Yes, to first order: the same term with the true action removes the edges (55% behind the wall, CEM −2 points) |
 | [13](docs/exp13-forward-weight-sweep.md) | How much forward weight does it take? | Edges fall gradually with the weight, but success needs w = 65 (0% at 4 and 16); the inverse cost also starts at 65 |
 | [14](docs/exp14-forward-weight-plus-random-pairs.md) | Can w = 16 plus a light random-pair term keep both strengths? | No arm does: λ_N 0.03 keeps the inverse model and CEM but reaches 62% / 75% behind the wall (B: 85%); λ_N 0.01 leaves 73 false edges in one seed (1%) |
+| [15](docs/exp15-in-room-failures.md) | Where do the in-room failures come from? (diagnostic) | Not from pairs more than one step apart: mostly heading-only mismatches (rarely harmful) and, where failures concentrate, one doorway edge missed by 2.2 px |
 
 ## Limitations
 
@@ -186,6 +188,7 @@ Each experiment has its own page in [`docs/`](docs/): question, rule fixed in ad
 - The CEM setup (H = 5, 300 samples, 30 iterations) is the one used here, not necessarily the paper's.
 - The car world draws the heading as colour as well as a nose, to make it visible to the small official encoder.
 - All three car-world models confuse the two rooms in their latents (see the seed experiment). No training change tried here (multi-step inverse terms at three strengths, or switched off halfway) reliably reduces the false wall-crossing links in the egocentric car without a cost. In the allocentric car they are rare in two of three seeds, and then shortest-path planning still finds them: a few dozen are enough to break the label-free roadmap. Deleting edges that fail during execution, and keeping the deletions across tasks, recovers 27–67% behind the wall in those two seeds, by removing nodes the agent wrongly locates itself on rather than by detecting the false edges; it does not help in the seed with thousands of false edges, even over 1,000 tasks. A label-free training term that makes the planner's forward check reject random state pairs (experiment 9) removes almost all wall-crossing edges and lets the label-free roadmap reach 79% (allocentric) and 29% (egocentric) behind the wall, but costs CEM 20–24 points; experiments 10 and 11 split the term: either half alone removes the wall-crossing edges, and a non-logarithmic version of both halves costs CEM 6 points (two seeds). The trajectory-roadmap experiment uses only seed 0.
+- In the allocentric car, "truly valid" edges and the outcome label `invalid_edge_on_path` require the heading to match as well as the position, although the heading does not affect that car's motion; they overstate how wrong a graph is (experiment 15).
 
 ## Reproduce
 
@@ -233,6 +236,8 @@ The commands for every result are in [`docs/reproduce.md`](docs/reproduce.md). T
 | `table_exp12.py` | Table and pre-registered verdict for experiment 12 |
 | `table_exp13.py` | Table and pre-registered verdicts for experiment 13 |
 | `table_exp14.py` | Table and pre-registered verdicts for experiment 14 |
+| `diag_inroom.py` | Classes in-room invalid edges by position and attributes failed episodes (experiment 15) |
+| `table_diag_inroom.py` | Tables for experiment 15 |
 | `diagnose.py` | Latent probe, PCA and roadmap connectivity |
 | `figs.py`, `fig_rq1_units.py`, `fig_arch.py`, `fig_env.py`, `fig_latent.py`, `anim.py` | Figures and animations |
 | `docs/` | One page per experiment, and the commands to reproduce everything |

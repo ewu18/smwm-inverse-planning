@@ -154,6 +154,13 @@ done
 # then, per model: diag_spread.py (>> results/exp14_latent_spread.txt); unless collapsed or degenerate, the experiment-11 evaluation
 python table_exp14.py > results/table_exp14.txt
 
+# experiment 15: in-room failure diagnostic (plan: results/diag_inroom_plan.md); no training
+for m in s0 s3 b11_s0 b11_s3 n11_s0 n11_s3 p11_s0 p11_s3 f12_s0 f12_s3 m003_s0 m003_s3 m001_s0 m001_s3 w16_s0 w16_s3; do
+  SMWM_ENV=env_car_allo python diag_inroom.py car_allo_$m.pt
+done
+python table_diag_inroom.py > results/table_diag_inroom.txt
+SMWM_ENV=env_car_allo python -c "import diag_inroom as d; [d.bottleneck(m, ds) for m, ds in [('car_allo_m003_s0.pt', 1), ('car_allo_p11_s0.pt', 1), ('car_allo_p11_s3.pt', 0), ('car_allo_f12_s3.pt', 0)]]" > results/diag_inroom_bottleneck.txt
+
 # animations
 python anim.py dot; python anim.py car
 ```
