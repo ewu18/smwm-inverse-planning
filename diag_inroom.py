@@ -1,0 +1,107 @@
+"""Why are there invalid edges inside a room? (exploratory; plan in results/diag_inroom_plan.md)
+
+For the label-free roadmap T+chk/q50@a of roadmap_traj.py (2,000 trajectory nodes, roadmap-data seeds 0-2) every
+kept edge that is invalid (executing h(z_i, z_j) from node i misses node j) and does not cross the wall is classified
+with the oracle action a* = pos_j - pos_i of the allocentric car:
+  R: a* reaches j (position within 2 px and the same heading)  -> one step apart, the inverse model missed
+  H: a* reaches j's position but not its heading               -> not one step apart (heading)
+  F: a* does not reach j's position                            -> not one step apart (position)
+At path level, the path planned at the start of each of the 100 behind-the-wall tasks (as run_episode records it)
+is checked the same way. Ground truth is used only for this diagnosis.
+
+Usage:  SMWM_ENV=env_car_allo python diag_inroom.py car_allo_b11_s0.pt [more.pt ...]
+Results are merged into results/diag_inroom.json under the model name.
+"""
+import json
+import os
+import sys
+
+import numpy as np
+import torch
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import roadmap_traj as rt
+
+pe, env = rt.pe, rt.env
+assert hasattr(env, "heading_of"), "diag_inroom.py is for the allocentric car (SMWM_ENV=env_car_allo)"
+
+
+def classify(pos_i, pos_j):
+    """Oracle class of pairs that the inverse model fails on: 'R', 'H' or 'F' per pair."""
+    land = env.step(pos_i, (pos_j[:, :2] - pos_i[:, :2]).astype(np.float64))
+    pos_ok = pe._pos_dist(land, pos_j) <= rt.SUCCESS_PX
+    strict_ok = pe._state_err(land, pos_j) <= rt.SUCCESS_PX
+    return np.where(strict_ok, "R", np.where(pos_ok, "H", "F")), strict_ok
+
+
+def main(model):
+    torch.set_num_threads(2)
+    wm = rt.WM2(os.path.join(HERE, "checkpoints", model))
+    cal = pe.calibrate(wm, np.random.default_rng(7))
+    tau = rt.calib_taus(wm)["q50"]
+    r_reach = rt.calib_reach(wm)
+    tasks = pe.make_tasks(np.random.default_rng(11), "cross", 100)
+    out = dict(graphs=[], paths=dict(planned=0, any_invalid_inroom=0, only_inroom_invalid=0, R=0, H=0, F=0,
+                                     edges_R=0, edges_H=0, edges_F=0))
+    for ds in range(3):
+        pos, tedges = rt.trajectory_nodes(2000, 100 + ds)
+        rm = rt.GRoadmap(wm, pos, tedges, cal, "check", link_mode="chk", tau=tau, policy="anchor", r_reach=r_reach)
+        rooms = env.room(pos)
+        cross = rooms[rm.I] * rooms[rm.J] == -1
+        bad = ~rm.edge_valid & ~cross
+        cls, _ = classify(pos[rm.I[bad]], pos[rm.J[bad]])
+        _, reach = classify(pos[rm.I], pos[rm.J])
+        door = (rooms[rm.I[bad]] == 0) | (rooms[rm.J[bad]] == 0)
+        dist = pe._pos_dist(pos[rm.I[bad]], pos[rm.J[bad]])
+        g = dict(ds=ds, edges=int(len(rm.I)), edges_invalid=int((~rm.edge_valid).sum()), edges_cross_wall=int(cross.sum()),
+                 inroom_invalid=int(bad.sum()), R=int((cls == "R").sum()), H=int((cls == "H").sum()), F=int((cls == "F").sum()),
+                 inroom_invalid_touching_door=int(door.sum()),
+                 inroom_invalid_true_dist_median=float(np.median(dist)) if len(dist) else None,
+                 reachable_edges=int(reach.sum()),
+                 inverse_fail_on_reachable=float((~rm.edge_valid[reach]).mean()) if reach.sum() else None)
+        # cross-check against the stored roadmap_traj statistics
+        st = json.load(open(os.path.join(HERE, "results", f"roadmap_traj_{model[:-3]}.json")))["runs"]
+        ref = st[f"n2000/ds{ds}/T+chk/q50@a"]["graph"]
+        g["matches_roadmap_traj"] = bool(ref["edges"] == g["edges"] and ref["edges_invalid"] == g["edges_invalid"]
+                                         and ref["edges_cross_wall"] == g["edges_cross_wall"])
+        out["graphs"].append(g)
+        n = len(rm.Z)
+        for s, gpos in tasks:
+            zg = wm.encode(gpos[None])
+            rm.goal_pos, rm.cur_pos = gpos, s
+            rm.start_task(zg[0])
+            z0 = wm.encode(s[None])
+            if len(rm.links(z0, zg)[0]):
+                continue
+            path = rm.plan_path(z0)
+            if path is None:
+                continue
+            out["paths"]["planned"] += 1
+            a, b = np.array(path[:-1], int), np.array(path[1:], int)
+            if not len(a):
+                continue
+            ev = rm.edge_valid[np.searchsorted(rm.edge_keys, a * n + b)]
+            cr = rooms[a] * rooms[b] == -1
+            ir = ~ev & ~cr
+            if ir.any():
+                out["paths"]["any_invalid_inroom"] += 1
+                out["paths"]["only_inroom_invalid"] += int(not (~ev & cr).any())
+                c, _ = classify(pos[a[ir]], pos[b[ir]])
+                for k in "RHF":
+                    out["paths"][k] += int((c == k).any())
+                    out["paths"]["edges_" + k] += int((c == k).sum())
+    path = os.path.join(HERE, "results", "diag_inroom.json")
+    res = json.load(open(path)) if os.path.exists(path) else {}
+    res[model] = out
+    json.dump(res, open(path, "w"), indent=1)
+    gs = out["graphs"]
+    print(model, "graphs match roadmap_traj:", all(x["matches_roadmap_traj"] for x in gs),
+          "| in-room invalid R/H/F:", [(x["R"], x["H"], x["F"]) for x in gs],
+          "| inverse fails on reachable:", [round(x["inverse_fail_on_reachable"], 3) for x in gs],
+          "| paths:", json.dumps(out["paths"]), flush=True)
+
+
+if __name__ == "__main__":
+    for m in sys.argv[1:]:
+        main(m)
