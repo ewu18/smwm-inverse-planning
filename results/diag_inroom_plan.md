@@ -31,3 +31,22 @@ Hypotheses (no verdict rule; reported as exploratory):
 - H2, geometry: they are mostly H or F, i.e. the forward check accepts pairs that are not one step apart.
 - Expectation: H1 for P+ and F; M003 keeps inverse-only success at 92-93%, so if it shows the same pattern, H2 is
   needed for it.
+
+## Addendum (written after the consistency run on `car_allo_s0`, before running any other model)
+On the control, 97% of the kept in-room invalid edges are class H (heading-unreachable): 11,313 / 10,891 / 11,020
+of about 12,000 per graph. In the allocentric car the heading only changes the image; the action is a world-frame
+displacement, so a heading mismatch does not stop the agent from reaching the next node's *position*. An edge that is
+invalid only in heading may therefore be harmless, and the label "invalid_edge_on_path" in `roadmap_traj.py`
+(strict validity of the path planned at the start, given to any failed episode) may not name the cause of a failure.
+
+Added classes, by *position*, for every kept in-room edge that is strictly invalid:
+- **Hd, heading only**: the inverse model's action reaches j's position (within 2 px), only the heading differs.
+- **Rp, position miss, reachable**: the inverse model misses j's position, but the oracle action a* reaches it.
+- **Fp, position unreachable**: a* does not reach j's position.
+Path level: for each of the 300 behind-the-wall tasks, the planned path's in-room edges in these classes, linked to
+the stored outcome of the same episode in `roadmap_traj_<model>.json` (same task order). Reported: success rate of
+paths with and without an Rp/Fp edge, and how many failed episodes had (a) an invalid wall-crossing edge, (b) an
+in-room Rp/Fp edge but no (a), (c) only Hd edges, (d) a strictly valid path.
+Revised expectation: if the heavy-forward models' failures are mostly in (b) with Rp edges, H1 (controller) holds;
+mostly Fp, H2 (geometry); mostly (c) or (d), the in-room edges are not the cause and the attribution in experiments
+11, 12 and 14 must be corrected.
