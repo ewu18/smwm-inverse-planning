@@ -149,7 +149,7 @@ if __name__ == "__main__":
         main(m)
 
 
-def bottleneck(model, ds):
+def bottleneck(model, ds, beta=0.0):
     """Post hoc (exploratory): which position-invalid in-room edges lie on the failed planned paths of one graph,
     how many distinct ones, where they are, and how far the inverse model's action misses."""
     torch.set_num_threads(2)
@@ -159,8 +159,15 @@ def bottleneck(model, ds):
     r_reach = rt.calib_reach(wm)
     tasks = pe.make_tasks(np.random.default_rng(11), "cross", 100)
     pos, tedges = rt.trajectory_nodes(2000, 100 + ds)
-    rm = rt.GRoadmap(wm, pos, tedges, cal, "check", link_mode="chk", tau=tau, policy="anchor", r_reach=r_reach)
-    eps = json.load(open(os.path.join(HERE, "results", f"roadmap_traj_{model[:-3]}.json")))["runs"][f"n2000/ds{ds}/T+chk/q50@a"]["cross_episodes"]
+    if beta:  # experiment 16: the same graph with error-weighted edge costs; outcomes from roadmap_guard.py
+        import roadmap_guard
+        rm = roadmap_guard.GuardRoadmap(wm, pos, tedges, cal, "check", link_mode="chk", tau=tau, policy="anchor",
+                                        r_reach=r_reach, beta=beta)
+        ok = json.load(open(os.path.join(HERE, "results", f"roadmap_guard_{model[:-3]}.json")))[f"ds{ds}/beta{beta:g}"]["cross_success"]
+        eps = [dict(success=x) for x in ok]
+    else:
+        rm = rt.GRoadmap(wm, pos, tedges, cal, "check", link_mode="chk", tau=tau, policy="anchor", r_reach=r_reach)
+        eps = json.load(open(os.path.join(HERE, "results", f"roadmap_traj_{model[:-3]}.json")))["runs"][f"n2000/ds{ds}/T+chk/q50@a"]["cross_episodes"]
     rooms, n, count = env.room(pos), len(rm.Z), {}
     for ti, (s, gpos) in enumerate(tasks):
         if eps[ti]["success"]:
@@ -189,6 +196,6 @@ def bottleneck(model, ds):
                          true_dist=round(float(pe._pos_dist(pos[[i]], pos[[j]])[0]), 1),
                          inverse_miss_px=round(float(pe._pos_dist(land, pos[[j]])[0]), 1),
                          rooms=[int(rooms[i]), int(rooms[j])]))
-    print(model, "ds", ds, "distinct position-invalid in-room edges on failed paths:", len(count), flush=True)
+    print(model, "ds", ds, f"beta {beta:g}", "distinct position-invalid in-room edges on failed paths:", len(count), flush=True)
     for r in rows:
         print("  ", json.dumps(r), flush=True)

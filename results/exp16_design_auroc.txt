@@ -1,0 +1,12 @@
+car_allo_b11_s0.pt {"ds": 9, "n_good": 20075, "n_miss": 1093, "auroc_miss_has_higher_error": 0.6033590412895831, "median_e_over_tau_good": 0.8504753112792969, "median_e_over_tau_miss": 0.9018374681472778}
+car_allo_b11_s3.pt {"ds": 9, "n_good": 19505, "n_miss": 646, "auroc_miss_has_higher_error": 0.6003632473375486, "median_e_over_tau_good": 0.8501348495483398, "median_e_over_tau_miss": 0.8971071243286133}
+car_allo_n11_s0.pt {"ds": 9, "n_good": 21086, "n_miss": 1116, "auroc_miss_has_higher_error": 0.6026550001580828, "median_e_over_tau_good": 0.8727617263793945, "median_e_over_tau_miss": 0.9144114255905151}
+car_allo_n11_s3.pt {"ds": 9, "n_good": 22178, "n_miss": 1268, "auroc_miss_has_higher_error": 0.5770502384919491, "median_e_over_tau_good": 0.865447998046875, "median_e_over_tau_miss": 0.8983755111694336}
+car_allo_p11_s0.pt {"ds": 9, "n_good": 24511, "n_miss": 3220, "auroc_miss_has_higher_error": 0.5338859647500134, "median_e_over_tau_good": 0.8597659468650818, "median_e_over_tau_miss": 0.8793436884880066}
+car_allo_p11_s3.pt {"ds": 9, "n_good": 24580, "n_miss": 3678, "auroc_miss_has_higher_error": 0.5505532422678154, "median_e_over_tau_good": 0.8529472351074219, "median_e_over_tau_miss": 0.8804596662521362}
+car_allo_f12_s0.pt {"ds": 9, "n_good": 22918, "n_miss": 2341, "auroc_miss_has_higher_error": 0.5897266889785059, "median_e_over_tau_good": 0.8690524101257324, "median_e_over_tau_miss": 0.906063973903656}
+car_allo_f12_s3.pt {"ds": 9, "n_good": 23676, "n_miss": 2903, "auroc_miss_has_higher_error": 0.5641569530608327, "median_e_over_tau_good": 0.8615093231201172, "median_e_over_tau_miss": 0.8934478163719177}
+car_allo_m003_s0.pt {"ds": 9, "n_good": 20231, "n_miss": 1236, "auroc_miss_has_higher_error": 0.5430368643462506, "median_e_over_tau_good": 0.8638458251953125, "median_e_over_tau_miss": 0.8872908353805542}
+car_allo_m003_s3.pt {"ds": 9, "n_good": 20483, "n_miss": 1183, "auroc_miss_has_higher_error": 0.5873327360639541, "median_e_over_tau_good": 0.8579369783401489, "median_e_over_tau_miss": 0.900091826915741}
+car_allo_m001_s0.pt {"ds": 9, "n_good": 23220, "n_miss": 1114, "auroc_miss_has_higher_error": 0.5934692667282121, "median_e_over_tau_good": 0.8608770370483398, "median_e_over_tau_miss": 0.9059149026870728}
+car_allo_m001_s3.pt {"ds": 9, "n_good": 21619, "n_miss": 2071, "auroc_miss_has_higher_error": 0.5285669702033698, "median_e_over_tau_good": 0.8527352213859558, "median_e_over_tau_miss": 0.8695696592330933}
