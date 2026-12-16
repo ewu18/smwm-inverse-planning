@@ -4,6 +4,9 @@
 
 **Question.** Experiment 10 could not say which half of the R term separates the rooms, because in its logarithmic form each half alone collapses the latent. With a form in which each half can be trained alone, which half does the work?
 
+> **Revised by [experiment 17](exp17-ten-fresh-graphs.md).** On 10 fresh roadmap graphs per model, R at λ = 0.1 reaches 76% and 72% behind the wall, as much as B (77% and 70%), not 57% as on the 3 graphs here; B still beats R at λ = 1 (by 9 and 6 points) and P+ (by 10 and 21 points), and N− still matches B. The 3-graph means on this page differ from the 10-graph means by up to 21 points.
+
+
 **Smoke tests** (allocentric car, training seed 7, not an evaluation seed; logs `results/smoke11_*.log`, latent statistics from `diag_spread.py` on held-out data seed 9; full table in `results/exp11_prereg.md`).
 - The logarithmic real-transition half still collapses at λ = 0.1 (latent variance 8·10⁻⁸): its gradient λ / mean e_pos grows as the error shrinks, whatever λ is. Making λ smaller does not rescue it.
 - A plain real-transition term, λ_P · mean e_pos with λ_P = 1 (`--lam_pos 1`), shrinks the latent early (variance 0.12 at epoch 5) but recovers by epoch 10 (inverse loss 0.021, control 0.019 at epoch 5).

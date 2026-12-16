@@ -13,7 +13,7 @@ SMWM trains an encoder, a forward model `g(z, a)` and an inverse model `h(z, z')
 - [Findings so far](#findings-so-far)
 - [Idea](#idea) · [Research questions](#research-questions) · [Setup](#setup) · [Unit of compute](#unit-of-compute)
 - Baseline results: [dot world](#results-dot-world-mean-of-3-training-seeds) · [why CEM fails behind the wall](#why-cem-fails-behind-the-wall-dot-world-seed-0) · [car world](#results-car-world-3-training-seeds)
-- [Experiments 1–16](#experiments) (one page each in [`docs/`](docs/))
+- [Experiments 1–17](#experiments) (one page each in [`docs/`](docs/))
 - [Limitations](#limitations) · [Reproduce](docs/reproduce.md) · [Files](#files)
 
 ## Findings so far
@@ -31,6 +31,7 @@ Toy worlds and 3–5 training seeds per condition; each point links to the page 
 9. **Combining a moderate forward weight with a light random-pair term moves the trade-off but does not remove it.** At w = 16 with the random-pair term at a third of its experiment-11 weight, the false edges go and the inverse model and CEM stay at the unchanged model's level, but the roadmap reaches 62% and 75% behind the wall against 85% for the random-pair term with the plain real-transition term. A weaker random-pair term leaves 20–28 false edges per graph in one seed, and success falls to 0–3% ([14](docs/exp14-forward-weight-plus-random-pairs.md)).
 10. **The in-room failures of those models come from near misses, not from false edges.** The forward check almost never keeps pairs more than one step apart. Most "invalid" in-room edges differ from the next node only in heading, which does not affect the allocentric car's motion. The failures that concentrate in single graphs come from one doorway edge, one step long, that the inverse action misses by 2.2 px; every behind-the-wall path must use the door ([15](docs/exp15-in-room-failures.md)).
 11. **Preferring edges with a lower check error does not avoid them.** Re-weighting edge costs by the forward-check error, with no retraining, fixes the doorway bottleneck in two of four graphs but creates new failures elsewhere; over 12 models the mean behind-the-wall success changes by −2 points, although the same change gained 4 points on held-out graphs. The check error barely predicts which edges the inverse action will miss (AUROC 0.53–0.60) ([16](docs/exp16-error-weighted-costs.md)).
+12. **Three graphs per model were too few; the picture holds, two comparisons do not.** On 10 fresh roadmap graphs per model, behind-the-wall success varies from graph to graph with a standard deviation of 13–30 points, and the earlier 3-graph means are off by a median of 9.5 points. The unchanged model and w = 16 still never get behind the wall, and every term that removes the wall-crossing edges still does. But the original term at λ = 0.1 is as good as B (76% / 72% vs 77% / 70%), and M003's weaker roadmap holds in one training seed only. Differences under about 10 points between these terms should not be read ([17](docs/exp17-ten-fresh-graphs.md)).
 
 ## Idea
 
@@ -182,6 +183,7 @@ Each experiment has its own page in [`docs/`](docs/): question, rule fixed in ad
 | [14](docs/exp14-forward-weight-plus-random-pairs.md) | Can w = 16 plus a light random-pair term keep both strengths? | No arm does: λ_N 0.03 keeps the inverse model and CEM but reaches 62% / 75% behind the wall (B: 85%); λ_N 0.01 leaves 73 false edges in one seed (1%) |
 | [15](docs/exp15-in-room-failures.md) | Where do the in-room failures come from? (diagnostic) | Not from pairs more than one step apart: mostly heading-only mismatches (rarely harmful) and, where failures concentrate, one doorway edge missed by 2.2 px |
 | [16](docs/exp16-error-weighted-costs.md) | Can error-weighted edge costs avoid the doorway near misses? | No clear effect over 12 models (−2 points); M003 reaches the experiment-14 bar by one point, through one graph |
+| [17](docs/exp17-ten-fresh-graphs.md) | Which earlier claims survive 10 fresh roadmap graphs per model? | Graph-to-graph SD 13–30 points; most orderings hold; R at λ 0.1 ties B, and B vs M003 is unclear |
 
 ## Limitations
 
@@ -191,6 +193,7 @@ Each experiment has its own page in [`docs/`](docs/): question, rule fixed in ad
 - The car world draws the heading as colour as well as a nose, to make it visible to the small official encoder.
 - All three car-world models confuse the two rooms in their latents (see the seed experiment). No training change tried here (multi-step inverse terms at three strengths, or switched off halfway) reliably reduces the false wall-crossing links in the egocentric car without a cost. In the allocentric car they are rare in two of three seeds, and then shortest-path planning still finds them: a few dozen are enough to break the label-free roadmap. Deleting edges that fail during execution, and keeping the deletions across tasks, recovers 27–67% behind the wall in those two seeds, by removing nodes the agent wrongly locates itself on rather than by detecting the false edges; it does not help in the seed with thousands of false edges, even over 1,000 tasks. A label-free training term that makes the planner's forward check reject random state pairs (experiment 9) removes almost all wall-crossing edges and lets the label-free roadmap reach 79% (allocentric) and 29% (egocentric) behind the wall, but costs CEM 20–24 points; experiments 10 and 11 split the term: either half alone removes the wall-crossing edges, and a non-logarithmic version of both halves costs CEM 6 points (two seeds). The trajectory-roadmap experiment uses only seed 0.
 - In the allocentric car, "truly valid" edges and the outcome label `invalid_edge_on_path` require the heading to match as well as the position, although the heading does not affect that car's motion; they overstate how wrong a graph is (experiment 15).
+- Behind-the-wall success of one model varies from roadmap graph to roadmap graph with a standard deviation of 13–30 points; results of experiments 9–16 use 3 graphs per model, so their differences under about 10 points are within noise (experiment 17).
 
 ## Reproduce
 
@@ -242,6 +245,7 @@ The commands for every result are in [`docs/reproduce.md`](docs/reproduce.md). T
 | `table_diag_inroom.py` | Tables for experiment 15 |
 | `roadmap_guard.py` | Label-free roadmap with error-weighted edge costs (experiment 16) |
 | `table_exp16.py` | Table and pre-registered verdicts for experiment 16 |
+| `table_exp17.py` | Tables and pre-registered verdicts for experiment 17 |
 | `diagnose.py` | Latent probe, PCA and roadmap connectivity |
 | `figs.py`, `fig_rq1_units.py`, `fig_arch.py`, `fig_env.py`, `fig_latent.py`, `anim.py` | Figures and animations |
 | `docs/` | One page per experiment, and the commands to reproduce everything |

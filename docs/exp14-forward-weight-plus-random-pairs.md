@@ -4,6 +4,9 @@
 
 **Question.** At an effective forward weight w = 16 the false wall-crossing edges and the close twins are halved with no cost to the inverse model or CEM, but behind-the-wall success stays at 0% (experiment 13). The random-pair term alone reaches 85% behind the wall but inflates the latent (experiment 11). Can a light random-pair term on top of w = 16 keep both strengths?
 
+> **Revised by [experiment 17](exp17-ten-fresh-graphs.md).** On 10 fresh roadmap graphs per model, M003 reaches 72% (seed 0) and 55% (seed 3) behind the wall, against 77% and 70% for B and 72% and 68% for N−; it meets condition (2) in both seeds there. Its weaker roadmap holds for training seed 3 only; the seed-0 shortfall on this page came from the graphs.
+
+
 **Arms.** w = 16 (`--lam_fwd_sum 0.234375`) plus the experiment-11 random-pair term (`--neg_detach_pos 1`) at **λ_N = 0.03** (M003, `car_allo_m003_s*`) and **λ_N = 0.01** (M001, `car_allo_m001_s*`). Allocentric car, training seeds 0 and 3, evaluated as experiments 11–13.
 
 **Smoke tests** (training seed 7, 5 epochs, `results/smoke14_*.log`). λ_N = 0.1, the experiment-11 value, was dropped: on top of w = 16 the two terms fight, the random-pair term stays at log κ from the first epoch, and the forward check stops telling random pairs from real transitions (100% of random pairs pass κ, median ratio 0.9). λ_N = 0.03 and 0.01 train normally.

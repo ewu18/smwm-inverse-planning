@@ -169,9 +169,14 @@ for m in $M; do SMWM_ENV=env_car_allo python roadmap_guard.py --model car_allo_$
 python table_exp16.py > results/table_exp16.txt
 SMWM_ENV=env_car_allo python -c "import diag_inroom as d; [d.bottleneck(m, ds, 4.0) for m, ds in [('car_allo_m003_s0.pt', 1), ('car_allo_p11_s0.pt', 1), ('car_allo_p11_s3.pt', 0), ('car_allo_f12_s3.pt', 0)]]" > results/exp16_bottleneck.txt
 
+# experiment 17: 10 fresh roadmap graphs per model (pre-registration: results/exp17_prereg.md)
+for m in s0 s3 rn1_s0 rn1_s3 rn01_s0 rn01_s3 b11_s0 b11_s3 n11_s0 n11_s3 p11_s0 p11_s3 w16_s0 w16_s3 f12_s0 f12_s3 m003_s0 m003_s3 m001_s0 m001_s3; do
+  SMWM_ENV=env_car_allo python roadmap_guard.py --model car_allo_$m.pt --dseeds 10,11,12,13,14,15,16,17,18,19 --betas 0
+done
+python table_exp17.py > results/table_exp17.txt
+
 # animations
 python anim.py dot; python anim.py car
 ```
 
 Trained checkpoints are included in `checkpoints/` (about 1.7 MB each; for experiments 3, 4, 9 and 10 only the final checkpoints), and all evaluation outputs and logs are in `results/`. Everything runs on CPU. Training takes about 20–60 minutes per model, and a full evaluation about 10–60 minutes, depending on contention.
-

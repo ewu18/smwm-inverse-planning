@@ -1,8 +1,11 @@
 # Experiment 16: Error-weighted edge costs (a planner-only guard)
 
-[← Experiment 15](exp15-in-room-failures.md) · [Index](../README.md#experiments)
+[← Experiment 15](exp15-in-room-failures.md) · [Index](../README.md#experiments) · [Experiment 17 →](exp17-ten-fresh-graphs.md)
 
 **Question.** Experiment 15 traced the concentrated roadmap failures to single doorway edges that the forward check keeps but the inverse action misses by about 2 px. Can a label-free change to the planner alone, with no retraining, avoid them?
+
+> **Revised by [experiment 17](exp17-ten-fresh-graphs.md).** Without the guard, M003 already meets the experiment-14 bar on 10 fresh graphs (72% and 55%, against N− at 72% and 68%), so G1 here answers a question that the 3-graph evaluation had posed too sharply.
+
 
 **Method** (`roadmap_guard.py`). The graph of `T+chk/q50@a` is unchanged (nodes, kept edges, links, waypoint policy, tasks); only the edge cost changes, from d_ij + hop to d_ij + hop × (1 + β · min(e_ij / τ, 2)), where e_ij is the edge's own forward-check error and τ the q50 threshold. Shortest paths then prefer edges the check is more confident about. β = 0 reproduces `roadmap_traj.py` task by task (100 / 100 behind-the-wall tasks identical in success and steps on `car_allo_m003_s3`, data seed 0).
 
