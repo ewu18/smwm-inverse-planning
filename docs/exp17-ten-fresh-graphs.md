@@ -1,6 +1,6 @@
 # Experiment 17: Ten fresh roadmap graphs per model
 
-[← Experiment 16](exp16-error-weighted-costs.md) · [Index](../README.md#experiments)
+[← Experiment 16](exp16-error-weighted-costs.md) · [Index](../README.md#experiments) · [Experiment 18 →](exp18-cem-inverse-500-tasks.md)
 
 **Question.** Experiment 16 showed that the behind-the-wall success of one model can swing by 30–40 points from one roadmap graph to another, while every comparison in experiments 9–16 rested on 3 graphs per model. Which earlier claims survive 10 fresh graphs?
 

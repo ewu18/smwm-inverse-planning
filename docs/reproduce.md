@@ -175,6 +175,12 @@ for m in s0 s3 rn1_s0 rn1_s3 rn01_s0 rn01_s3 b11_s0 b11_s3 n11_s0 n11_s3 p11_s0 
 done
 python table_exp17.py > results/table_exp17.txt
 
+# experiment 18: CEM and the inverse model on 500 fresh same-room tasks (pre-registration: results/exp18_prereg.md)
+for m in s0 s3 rn1_s0 rn1_s3 rn01_s0 rn01_s3 b11_s0 b11_s3 n11_s0 n11_s3 p11_s0 p11_s3 w16_s0 w16_s3 f12_s0 f12_s3 m003_s0 m003_s3 m001_s0 m001_s3; do
+  SMWM_ENV=env_car_allo python exp18_eval.py car_allo_$m.pt
+done
+python table_exp18.py > results/table_exp18.txt
+
 # animations
 python anim.py dot; python anim.py car
 ```
