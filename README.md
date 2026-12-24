@@ -13,7 +13,7 @@ SMWM trains an encoder, a forward model `g(z, a)` and an inverse model `h(z, z')
 - [Findings so far](#findings-so-far)
 - [Idea](#idea) · [Research questions](#research-questions) · [Setup](#setup) · [Unit of compute](#unit-of-compute)
 - Baseline results: [dot world](#results-dot-world-mean-of-3-training-seeds) · [why CEM fails behind the wall](#why-cem-fails-behind-the-wall-dot-world-seed-0) · [car world](#results-car-world-3-training-seeds)
-- [Experiments 1–18](#experiments) (one page each in [`docs/`](docs/))
+- [Experiments 1–19](#experiments) (one page each in [`docs/`](docs/))
 - [Limitations](#limitations) · [Reproduce](docs/reproduce.md) · [Files](#files)
 
 ## Findings so far
@@ -32,7 +32,8 @@ Toy worlds and 3–5 training seeds per condition; each point links to the page 
 10. **The in-room failures of those models come from near misses, not from false edges.** The forward check almost never keeps pairs more than one step apart. Most "invalid" in-room edges differ from the next node only in heading, which does not affect the allocentric car's motion. The failures that concentrate in single graphs come from one doorway edge, one step long, that the inverse action misses by 2.2 px; every behind-the-wall path must use the door ([15](docs/exp15-in-room-failures.md)).
 11. **Preferring edges with a lower check error does not avoid them.** Re-weighting edge costs by the forward-check error, with no retraining, fixes the doorway bottleneck in two of four graphs but creates new failures elsewhere; over 12 models the mean behind-the-wall success changes by −2 points, although the same change gained 4 points on held-out graphs. The check error barely predicts which edges the inverse action will miss (AUROC 0.53–0.60) ([16](docs/exp16-error-weighted-costs.md)).
 12. **Three graphs per model were too few; the picture holds, two comparisons do not.** On 10 fresh roadmap graphs per model, behind-the-wall success varies from graph to graph with a standard deviation of 13–30 points, and the earlier 3-graph means are off by a median of 9.5 points. The unchanged model and w = 16 still never get behind the wall, and every term that removes the wall-crossing edges still does. But the original term at λ = 0.1 is as good as B (76% / 72% vs 77% / 70%), and M003's weaker roadmap holds in one training seed only. Differences under about 10 points between these terms should not be read ([17](docs/exp17-ten-fresh-graphs.md)).
-13. **On CEM and the inverse model, too, the original term at λ = 0.1 ties B.** Re-measured on 500 fresh tasks, only the original weight λ = 1 has a large CEM cost in both training seeds (18–24 points; R at λ 0.1 and B cost 4–14 depending on the seed) and only the heavy forward weight a clear inverse-model cost (19–36 points); the two training seeds of R at λ = 0.1 and of B disagree on which is better at CEM. The earlier 100-task numbers were within 2 points (median) of the new ones ([18](docs/exp18-cem-inverse-500-tasks.md)).
+13. **On CEM and the inverse model, too, the original term at λ = 0.1 ties B.** Re-measured on 500 fresh tasks, only the original weight λ = 1 has a large CEM cost in both training seeds (18–24 points; R at λ 0.1 and B cost 4–14 depending on the seed) and only the heavy forward weight a clear inverse-model cost (19–36 points); the two training seeds of R at λ = 0.1 and of B disagree on which is better at CEM. The earlier 100-task numbers were within 2 points (median) of the new ones ([18](docs/exp18-cem-inverse-500-tasks.md)). *Revised by experiment 19: with four training seeds, B costs CEM less than R at λ 0.1.*
+14. **With four training seeds, B and the random-pair term alone are the best balance, and M003 trades the roadmap for CEM.** Every term separates the rooms in all four seeds. B and N− reach about 71–72% behind the wall with CEM at 89% and cannot be told apart; R at λ 0.1 ties them behind the wall but costs CEM more (82%); M003 keeps CEM at the control's level (96%) and gives up about 6 points behind the wall ([19](docs/exp19-four-training-seeds.md)).
 
 ## Idea
 
@@ -186,6 +187,7 @@ Each experiment has its own page in [`docs/`](docs/): question, rule fixed in ad
 | [16](docs/exp16-error-weighted-costs.md) | Can error-weighted edge costs avoid the doorway near misses? | No clear effect over 12 models (−2 points); M003 reaches the experiment-14 bar by one point, through one graph |
 | [17](docs/exp17-ten-fresh-graphs.md) | Which earlier claims survive 10 fresh roadmap graphs per model? | Graph-to-graph SD 13–30 points; most orderings hold; R at λ 0.1 ties B, and B vs M003 is unclear |
 | [18](docs/exp18-cem-inverse-500-tasks.md) | What do the terms cost CEM and the inverse model, on 500 fresh tasks? | R at λ 0.1 ties B on both; only R at λ 1 costs CEM and only w = 65 the inverse model clearly |
+| [19](docs/exp19-four-training-seeds.md) | Which differences between the leading terms survive four training seeds? | B ≈ N− (best balance); B better than R λ 0.1 on CEM; M003: better CEM, weaker roadmap |
 
 ## Limitations
 
@@ -250,6 +252,7 @@ The commands for every result are in [`docs/reproduce.md`](docs/reproduce.md). T
 | `table_exp17.py` | Tables and pre-registered verdicts for experiment 17 |
 | `exp18_eval.py` | CEM and the inverse model on 500 fresh same-room tasks (experiment 18) |
 | `table_exp18.py` | Tables and pre-registered verdicts for experiment 18 |
+| `table_exp19.py` | Tables and pre-registered verdicts for experiment 19 |
 | `diagnose.py` | Latent probe, PCA and roadmap connectivity |
 | `figs.py`, `fig_rq1_units.py`, `fig_arch.py`, `fig_env.py`, `fig_latent.py`, `anim.py` | Figures and animations |
 | `docs/` | One page per experiment, and the commands to reproduce everything |

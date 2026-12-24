@@ -1,0 +1,44 @@
+| Model | Metric | Seed 0 | Seed 1 | Seed 2 | Seed 3 | Mean of 4 |
+|---|---|---|---|---|---|---|
+| Control | Behind the wall (10 graphs) | 0.0% | 0.9% | 1.5% | 0.0% | 0.6% |
+| Control | CEM 30 (500 tasks) | 92.8% | 95.6% | 95.2% | 95.4% | 94.8% |
+| Control | Inverse only (500 tasks) | 91.2% | 87.4% | 90.0% | 92.0% | 90.1% |
+| R, λ 1 | Behind the wall (10 graphs) | 67.5% | 72.1% | 84.2% | 63.5% | 71.8% |
+| R, λ 1 | CEM 30 (500 tasks) | 75.0% | 79.0% | 71.0% | 71.6% | 74.2% |
+| R, λ 1 | Inverse only (500 tasks) | 91.6% | 91.6% | 92.0% | 93.4% | 92.2% |
+| R, λ 0.1 | Behind the wall (10 graphs) | 76.3% | 66.2% | 63.6% | 71.6% | 69.4% |
+| R, λ 0.1 | CEM 30 (500 tasks) | 88.6% | 83.8% | 72.0% | 81.6% | 81.5% |
+| R, λ 0.1 | Inverse only (500 tasks) | 93.0% | 92.6% | 91.8% | 92.8% | 92.5% |
+| B | Behind the wall (10 graphs) | 76.5% | 71.8% | 70.3% | 69.5% | 72.0% |
+| B | CEM 30 (500 tasks) | 82.2% | 91.2% | 94.8% | 89.6% | 89.5% |
+| B | Inverse only (500 tasks) | 90.6% | 91.6% | 88.8% | 89.2% | 90.0% |
+| N- | Behind the wall (10 graphs) | 71.9% | 79.9% | 64.7% | 67.7% | 71.0% |
+| N- | CEM 30 (500 tasks) | 94.0% | 87.4% | 88.4% | 87.4% | 89.3% |
+| N- | Inverse only (500 tasks) | 87.6% | 85.2% | 91.2% | 91.4% | 88.9% |
+| M003 | Behind the wall (10 graphs) | 72.0% | 64.3% | 71.0% | 54.7% | 65.5% |
+| M003 | CEM 30 (500 tasks) | 98.0% | 93.8% | 95.4% | 95.4% | 95.6% |
+| M003 | Inverse only (500 tasks) | 89.2% | 89.6% | 87.0% | 86.8% | 88.1% |
+
+**Verdicts (pre-registered rule; paired by training seed, differences in points).**
+
+- Q1, R, λ 0.1 vs B, Behind the wall (10 graphs): **tie** (mean -2.6; per seed -0.2, -5.6, -6.7, +2.1)
+- Q1, R, λ 0.1 vs B, CEM 30 (500 tasks): **B better** (mean -8.0; per seed +6.4, -7.4, -22.8, -8.0)
+- Q1, R, λ 0.1 vs B, Inverse only (500 tasks): **tie** (mean +2.5; per seed +2.4, +1.0, +3.0, +3.6)
+- Q2, N- vs B, Behind the wall (10 graphs): **tie** (mean -1.0; per seed -4.6, +8.1, -5.6, -1.8)
+- Q2, N- vs B, CEM 30 (500 tasks): **tie** (mean -0.2; per seed +11.8, -3.8, -6.4, -2.2)
+- Q2, N- vs B, Inverse only (500 tasks): **tie** (mean -1.2; per seed -3.0, -6.4, +2.4, +2.2)
+- Q3, M003 vs B, Behind the wall (10 graphs): **B better** (mean -6.5; per seed -4.5, -7.5, +0.7, -14.8)
+- Q3, M003 vs B, CEM 30 (500 tasks): **M003 better** (mean +6.2; per seed +15.8, +2.6, +0.6, +5.8)
+- Q3, M003 vs B, Inverse only (500 tasks): **tie** (mean -1.9; per seed -1.4, -2.0, -1.8, -2.4)
+- Q4, R, λ 0.1 vs R, λ 1, Behind the wall (10 graphs): **tie** (mean -2.4; per seed +8.8, -5.9, -20.6, +8.1)
+- Q4, R, λ 0.1 vs R, λ 1, CEM 30 (500 tasks): **R, λ 0.1 better** (mean +7.3; per seed +13.6, +4.8, +1.0, +10.0)
+- Q4, R, λ 0.1 vs R, λ 1, Inverse only (500 tasks): **tie** (mean +0.4; per seed +1.4, +1.0, -0.2, -0.6)
+
+- Separation against the control in seeds 1 and 2 (points): R, λ 1 +71, +83; R, λ 0.1 +65, +62; B +71, +69; N- +79, +63; M003 +63, +70
+
+**Predictions.**
+
+- P1 (Q1 ties on all three): False
+- P2 (Q2: tie on roadmap and inverse, N- better on CEM): False
+- P3 (Q3: B better on roadmap, M003 better on CEM, inverse tie): True
+- P4 (Q4: R λ 0.1 better on CEM and roadmap, inverse tie): False

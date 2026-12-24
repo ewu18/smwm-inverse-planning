@@ -181,6 +181,20 @@ for m in s0 s3 rn1_s0 rn1_s3 rn01_s0 rn01_s3 b11_s0 b11_s3 n11_s0 n11_s3 p11_s0 
 done
 python table_exp18.py > results/table_exp18.txt
 
+# experiment 19: training seeds 1 and 2 for the leading terms (pre-registration: results/exp19_prereg.md)
+for s in 1 2; do
+  SMWM_ENV=env_car_allo python train.py --seed $s --lam_neg 0.1 --out car_allo_rn01_s$s.pt --snap 5,10,15
+  SMWM_ENV=env_car_allo python train.py --seed $s --lam_pos 1 --lam_neg 0.1 --neg_detach_pos 1 --out car_allo_b11_s$s.pt --snap 5,10,15
+  SMWM_ENV=env_car_allo python train.py --seed $s --lam_neg 0.1 --neg_detach_pos 1 --out car_allo_n11_s$s.pt --snap 5,10,15
+  SMWM_ENV=env_car_allo python train.py --seed $s --lam_fwd_sum 0.234375 --lam_neg 0.03 --neg_detach_pos 1 --out car_allo_m003_s$s.pt --snap 5,10,15
+done
+for m in s1 s2 rn1_s1 rn1_s2 rn01_s1 rn01_s2 b11_s1 b11_s2 n11_s1 n11_s2 m003_s1 m003_s2; do
+  SMWM_ENV=env_car_allo python diag_spread.py car_allo_$m.pt   # >> results/exp19_latent_spread.txt
+  SMWM_ENV=env_car_allo python roadmap_guard.py --model car_allo_$m.pt --dseeds 10,11,12,13,14,15,16,17,18,19 --betas 0
+  SMWM_ENV=env_car_allo python exp18_eval.py car_allo_$m.pt
+done
+python table_exp19.py > results/table_exp19.txt
+
 # animations
 python anim.py dot; python anim.py car
 ```

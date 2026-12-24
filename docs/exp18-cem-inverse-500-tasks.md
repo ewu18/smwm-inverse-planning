@@ -1,8 +1,11 @@
 # Experiment 18: CEM and the inverse model on 500 fresh tasks
 
-[← Experiment 17](exp17-ten-fresh-graphs.md) · [Index](../README.md#experiments)
+[← Experiment 17](exp17-ten-fresh-graphs.md) · [Index](../README.md#experiments) · [Experiment 19 →](exp19-four-training-seeds.md)
 
 **Question.** On 10 fresh roadmap graphs, R at λ = 0.1 ties B behind the wall (experiment 17). What do the training terms cost the other planners? Every CEM and inverse-only number so far came from one set of 100 same-room tasks.
+
+> **Revised by [experiment 19](exp19-four-training-seeds.md).** With four training seeds, B costs CEM less than R at λ 0.1 (89.5% vs 81.5%, B higher in three of four seeds), so the CEM "tie" below came from having two seeds; the two still tie behind the wall and on the inverse model.
+
 
 **Design** (`results/exp18_prereg.md`, committed before any run on the new tasks; `exp18_eval.py`). Five new sets of 100 same-room tasks (task seeds 21–25; seed 11 was the earlier set), budget 20 steps. Planners: CEM with 30 iterations from the default start, CEM with 30 iterations from the inverse proposal, and the inverse model alone. The 20 models of experiment 17. 95% bootstrap intervals over the 500 tasks.
 
